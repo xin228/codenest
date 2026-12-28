@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CodeNest · 首页</title>
+<meta name="description" content="CodeNest 是一个写代码、讨论代码的小社区：浏览现成的代码片段、在线运行看效果、收藏到「我的」，也能留下评论和意见。纯前端单文件实现，数据存在浏览器本地。">
+<meta name="theme-color" content="#181613">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CodeNest">
+<meta property="og:title" content="CodeNest · 代码交流社区">
+<meta property="og:description" content="浏览代码、在线运行、收藏到「我的」，一个写代码也讨论代码的小社区。">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23181613'/%3E%3Ctext x='32' y='43' font-size='24' font-family='monospace' text-anchor='middle' fill='%23c8552b'%3E%3C/%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 :root{
@@ -215,12 +223,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .btn-dark:hover{transform:translateY(-1px); opacity:.9}
 .lib-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px}
 .lib-card{
-  min-width:0;
+  min-width:0; position:relative; overflow:hidden;
   background:var(--card); border:1px solid var(--line); border-radius:12px;
   padding:20px; box-shadow:var(--shadow); display:flex; flex-direction:column;
   transition:background .3s,border-color .2s;
 }
-.lib-card.is-done{border-color:var(--accent)}
 .know-clickable{cursor:pointer; transition:background .3s,border-color .2s,box-shadow .2s}
 .know-clickable:hover{border-color:var(--accent); box-shadow:0 6px 20px rgba(24,22,19,.08)}
 .know-clickable .lc-code{cursor:pointer}
@@ -253,7 +260,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   font-size:12.5px; padding:9px 15px; border-radius:8px; transition:.2s;
 }
 .btn-done:hover{border-color:var(--accent); color:var(--accent)}
-.btn-done.done{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:600}
+.btn-done.done{
+  display:inline-flex; align-items:center; gap:6px;
+  background:#3a3630; border:1px solid #3a3630; color:#fff;
+  font-weight:600; box-shadow:0 2px 8px rgba(24,22,19,.18);
+}
+.btn-done.done:hover{background:#4a453d; border-color:#4a453d; color:#fff}
 .lc-out{margin-top:14px; border-top:1px dashed var(--line); padding-top:13px}
 .lc-out .olabel{
   font-size:10.5px; color:var(--muted); font-family:var(--mono);
@@ -284,7 +296,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .stat b{display:block; font-size:17px; font-family:var(--mono); font-weight:600}
 .stat span{font-size:10.5px; color:var(--muted)}
 
-.mine-tabs{display:flex; border-bottom:1px solid var(--line); margin-bottom:22px; overflow:auto}
+.mine-tabs{display:flex; flex-wrap:wrap; border-bottom:1px solid var(--line); margin-bottom:22px}
 .tab{
   padding:11px 2px; margin-right:24px; font-size:13px; color:var(--muted);
   border-bottom:2px solid transparent; white-space:nowrap; transition:.2s;
@@ -293,6 +305,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .tab:hover{color:var(--ink)}
 .tab.on{color:var(--accent); border-bottom-color:var(--accent); font-weight:600}
 .tab.on b{color:var(--accent)}
+@media (max-width:600px){ .tab{margin-right:18px; padding:10px 2px} }
 
 .mine-list{display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start}
 .mine-card{
@@ -448,6 +461,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 body.dark .ktip{color:#f0c9a6; background:rgba(233,113,74,.14)}
 /* 暗色：容器里的卡片比容器亮一档，层次才分得开 */
 body.dark .panel .lib-card, body.dark .panel .know{background:#2b2f37; border-color:#3d414a}
+body.dark .btn-done.done{background:#5b5347; border-color:#6d6355; color:#fff}
+body.dark .btn-done.done:hover{background:#6a6153; border-color:var(--accent); color:#fff}
 body.dark .panel .know-clickable:hover{background:#323641}
 body.dark .lc-code{background:#1a1c21; border-color:#3a3d44}
 
@@ -486,6 +501,12 @@ body.dark .lc-code{background:#1a1c21; border-color:#3a3d44}
 .mem-code-item{border:1px solid var(--line); border-radius:9px; padding:11px 13px; margin-bottom:9px}
 .mem-code-item .t{font-size:13px; font-weight:600}
 .mem-code-item .m{font-size:11px; color:var(--muted); margin-top:4px; font-family:var(--mono)}
+.mem-code-item .mem-code{
+  background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:8px;
+  font-family:var(--mono); font-size:11.5px; line-height:1.7; padding:10px 12px;
+  margin:9px 0 0; white-space:pre; overflow:auto; max-height:104px; cursor:pointer;
+}
+.mem-code-item .mem-code:hover{border-color:var(--accent)}
 .mem-code-item .acts{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
 
 /* ============ 意见 ============ */
@@ -521,6 +542,47 @@ body.dark .lc-code{background:#1a1c21; border-color:#3a3d44}
 .add-foot .btn-primary{padding:10px 20px}
 
 /* 页脚 */
+/* 尊重系统「减弱动态效果」：关掉过渡与动画 */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+
+/* 搜索面板底部的键盘提示 */
+.sr-hint{
+  position:sticky; bottom:-6px; margin:2px -6px -6px;
+  background:var(--card);
+  padding:9px 12px 10px; border-top:1px solid var(--line);
+  font-size:11.5px; color:var(--muted); letter-spacing:.02em;
+  display:flex; align-items:center; gap:4px;
+}
+.sr-hint kbd{
+  font-family:"JetBrains Mono",monospace; font-size:10.5px;
+  border:1px solid var(--line); border-bottom-width:2px; border-radius:5px;
+  padding:1px 5px; color:var(--ink2); background:var(--bg2);
+}
+
+/* 首次访问的小提示（可关闭，记在本地） */
+.demo-tip{
+  position:fixed; left:16px; bottom:16px; z-index:55;
+  max-width:330px; padding:12px 38px 12px 14px;
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  font-size:12.5px; line-height:1.65; color:var(--ink2);
+  box-shadow:0 10px 30px rgba(24,22,19,.12);
+}
+.demo-tip b{color:var(--ink); font-family:"JetBrains Mono",monospace; font-weight:600}
+.demo-tip .x{
+  position:absolute; top:6px; right:6px; width:24px; height:24px;
+  display:flex; align-items:center; justify-content:center;
+  border:0; background:none; color:var(--muted); font-size:16px; cursor:pointer; border-radius:7px;
+}
+.demo-tip .x:hover{background:var(--bg2); color:var(--ink)}
+@media (max-width:560px){ .demo-tip{left:12px; right:12px; bottom:12px; max-width:none} }
+
 .footer{
   border-top:1px solid var(--line); padding:18px 28px; display:flex;
   justify-content:space-between; font-size:11.5px; color:var(--muted);
@@ -710,6 +772,10 @@ body.nf-badge .footer{padding-bottom:34px}
 </head>
 <body>
 
+<div class="demo-tip" id="demoTip" hidden role="note">
+  <button class="x" id="demoTipClose" aria-label="关闭提示">×</button>
+  演示站点：登录用 <b>admin / 123456</b>，点赞、评论、草稿都存在你本机浏览器里。
+</div>
 <header class="topbar">
   <div class="logo" id="logoBtn" title="回到首页"><span class="mark">&lt;/&gt;</span><span>CodeNest</span></div>
   <div class="search-wrap">
@@ -836,6 +902,7 @@ body.nf-badge .footer{padding-bottom:34px}
         <div class="stat"><b id="stPub">0</b><span>发布的代码</span></div>
         <div class="stat"><b id="stDraft">0</b><span>草稿箱</span></div>
         <div class="stat"><b id="stCmt">0</b><span>我的评论</span></div>
+        <div class="stat"><b id="stDone">0</b><span>已完成练习</span></div>
       </div>
     </div>
 
@@ -845,6 +912,7 @@ body.nf-badge .footer{padding-bottom:34px}
       <button class="tab" data-tab="cmt">我的评论<b id="tabCmt">0</b></button>
       <button class="tab" data-tab="like">我赞的<b id="tabLike">0</b></button>
       <button class="tab" data-tab="save">我收藏的<b id="tabSave">0</b></button>
+      <button class="tab" data-tab="done">已完成练习<b id="tabDone">0</b></button>
     </div>
 
     <div class="mine-list" id="mineList"></div>
@@ -931,8 +999,10 @@ body.nf-badge .footer{padding-bottom:34px}
     <div class="like-bar">
       <button id="mLike"><span>👍</span><span id="mLikeNum">0</span></button>
       <button id="mSave"><span id="mSaveIcon" class="star">☆</span><span id="mSaveText">收藏</span></button>
+      <button id="mRun"><span class="tri">▶</span>运行</button>
       <span>点赞或收藏后，在「我的」里都能找到</span>
     </div>
+    <div class="lc-out" id="mOut" hidden></div>
 
     <div class="m-sec">
       <div class="m-sec-head">
@@ -1796,6 +1866,8 @@ var termLines = [
   '<span class="f">greet</span>(<span class="s">"CodeNest"</span>);',
   '<span class="c">// 一起把想法跑起来</span>'
 ];
+var REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
 function typeLoop(){
   var box = $('termBody');
   var line = 0, ch = 0, lines = [];
@@ -1813,6 +1885,12 @@ function typeLoop(){
       box.appendChild(row);
     }
   }
+  if(REDUCE){                      /* 系统要求减少动效：不打字，直接铺满 */
+    for(var r=0;r<6;r++) lines[r] = termLines[r] || '';
+    paint(-1);
+    return;
+  }
+
   function strip(htmlStr){ var d = document.createElement('div'); d.innerHTML = htmlStr; return d.textContent; }
   function typeWithTags(src, count){
     var out = '', used = 0, inTag = false;
@@ -1910,6 +1988,7 @@ var CAR_INTERVAL = 3500;   // 自动播放间隔（毫秒）：3500 = 3.5 秒，
 var carDragging = false;   // 拖拽中跳过一次自动切换，定时器不停
 
 function startCarAuto(){
+  if(REDUCE) return;               /* 减少动效时不自动翻页，手动箭头仍可用 */
   stopCarAuto();
   carTimer = setInterval(function(){
     if(document.hidden) return;                            // 切到别的标签页时不动
@@ -2172,6 +2251,8 @@ function openDetail(s){
   $('mSaveIcon').textContent = s.saved ? '★' : '☆';
   $('mSaveText').textContent = s.saved ? '已收藏' : '收藏';
   $('mCmtInput').value = '';
+  $('mOut').hidden = true;
+  $('mOut').innerHTML = '';
   renderDetailComments();
 
   /* 详情弹窗里也能跳到对应的知识点讲解 */
@@ -2338,7 +2419,7 @@ function codeCard(s){
 
     var meta = document.createElement('div');
     meta.className = 'lc-meta';
-    meta.textContent = s.lang + ' · 作者 ' + s.author + (s.done ? ' · 练习已完成' : '');
+    meta.textContent = s.lang + ' · 作者 ' + s.author;
 
     var metaRow = document.createElement('div');
     metaRow.className = 'lc-meta-row';
@@ -2364,7 +2445,7 @@ function codeCard(s){
 
     var done = document.createElement('button');
     done.className = 'btn-done' + (s.done ? ' done' : '');
-    done.textContent = s.done ? '✓ 已完成' : '完成练习';
+    done.textContent = s.done ? '取消练习' : '完成练习';
 
     var out = document.createElement('div');
     out.className = 'lc-out';
@@ -2680,6 +2761,9 @@ function renderMine(){
   $('stPub').textContent = pubs.length;
   $('stDraft').textContent = drafts.length;
   $('stCmt').textContent = cmts.length;
+  var doneN = snippets.filter(function(x){ return !!x.done; }).length;
+  if($('stDone')) $('stDone').textContent = doneN + '/' + snippets.length;
+  if($('tabDone')) $('tabDone').textContent = doneN;
   $('tabPub').textContent = pubs.length;
   $('tabDraft').textContent = drafts.length;
   $('tabCmt').textContent = cmts.length;
@@ -2886,6 +2970,45 @@ function renderMine(){
     return;
   }
 
+  /* ---- 已完成练习 ---- */
+  if(mineTab === 'done'){
+    var doneList = snippets.filter(function(x){ return !!x.done; });
+    if(!doneList.length){
+      emptyBox('还没完成过练习',
+        '在代码卡片上点「完成练习」，做完的都会记在这里，方便回头复习。',
+        '去浏览代码', function(){ showView('home'); });
+      return;
+    }
+    doneList.forEach(function(s){
+      var card = document.createElement('article');
+      card.className = 'mine-card';
+      var h = document.createElement('h3'); h.textContent = s.title;
+      var meta = document.createElement('div');
+      meta.className = 'mc-meta';
+      meta.textContent = s.lang + ' · 作者 ' + s.author + ' · 已完成';
+      var pre = document.createElement('pre'); pre.className = 'mc-code'; pre.textContent = s.code;
+      var acts = document.createElement('div'); acts.className = 'mc-acts';
+
+      var view = document.createElement('button');
+      view.className = 'btn-line on'; view.textContent = '查看详情';
+      view.addEventListener('click', function(){ openDetail(s); });
+
+      var undo = document.createElement('button');
+      undo.className = 'btn-line';
+      undo.textContent = '取消标记';
+      undo.addEventListener('click', function(){
+        s.done = false;
+        renderCodes(); renderMine();
+        toast('已取消「' + s.title + '」的完成标记');
+      });
+
+      acts.appendChild(view); acts.appendChild(undo);
+      card.appendChild(h); card.appendChild(meta); card.appendChild(pre); card.appendChild(acts);
+      list.appendChild(card);
+    });
+    return;
+  }
+
   /* ---- 我赞的 ---- */
   if(mineTab === 'like'){
     var likeList = myLikes();
@@ -3058,6 +3181,14 @@ function openMember(m){
     var t = document.createElement('div'); t.className = 't'; t.textContent = s.title;
     var m2 = document.createElement('div'); m2.className = 'm';
     m2.textContent = s.lang + ' · 👍 ' + (s.likes || 0) + ' · 💬 ' + (s.comments ? s.comments.length : 0);
+    var pre = document.createElement('pre');
+    pre.className = 'mem-code';
+    pre.textContent = s.code;
+    pre.title = '点击查看代码详情';
+    pre.addEventListener('click', function(){
+      $('memMask').classList.remove('show');
+      openDetail(s);
+    });
     var acts = document.createElement('div');
     acts.className = 'acts';
 
@@ -3080,8 +3211,19 @@ function openMember(m){
       renderCodes(); renderLib(); renderMembers(); renderMine();
     });
 
-    acts.appendChild(open); acts.appendChild(likeB);
-    item.appendChild(t); item.appendChild(m2); item.appendChild(acts);
+    var saveB = document.createElement('button');
+    saveB.className = 'btn-line' + (s.saved ? ' on' : '');
+    saveB.innerHTML = '<span class="star">' + (s.saved ? '★' : '☆') + '</span>' + (s.saved ? '已收藏' : '收藏');
+    saveB.addEventListener('click', function(){
+      s.saved = !s.saved;
+      saveB.className = 'btn-line' + (s.saved ? ' on' : '');
+      saveB.innerHTML = '<span class="star">' + (s.saved ? '★' : '☆') + '</span>' + (s.saved ? '已收藏' : '收藏');
+      toast(s.saved ? '已收藏「' + s.title + '」，在我的里能找到' : '已取消收藏');
+      renderCodes(); renderLib(); renderMine(); renderMembers();
+    });
+
+    acts.appendChild(open); acts.appendChild(likeB); acts.appendChild(saveB);
+    item.appendChild(t); item.appendChild(m2); item.appendChild(pre); item.appendChild(acts);
     box.appendChild(item);
   });
   $('memCodeCount').textContent = codes.length + ' 条';
@@ -5709,6 +5851,13 @@ $('kCode').addEventListener('click', function(){
 $('mCode').addEventListener('click', function(){
   if(current) openFullCode(current.title, current.code, current.lang + ' · 作者 ' + current.author + ' · 共 ' + (current.code || '').split('\n').length + ' 行', current.lang);
 });
+$('mRun').addEventListener('click', function(){
+  if(!current) return;
+  var out = $('mOut');
+  out.hidden = false;
+  runDraftInto(out, current.code, current.lang, current.title);
+  out.scrollIntoView({ block: 'nearest' });
+});
 $('cfClose').addEventListener('click', closeFullCode);
 $('codeMask').addEventListener('click', function(e){ if(e.target === this) closeFullCode(); });
 $('cfCopy').addEventListener('click', function(){ copyText(cfSrc); });
@@ -5884,6 +6033,12 @@ function renderSearch(){
   });
 
   /* ---- 语言/分类名搜索：给一个「看全部」的入口 ---- */
+  /* ---- 键盘操作提示 ---- */
+  var hint = document.createElement('div');
+  hint.className = 'sr-hint';
+  hint.innerHTML = '<kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 进入 · <kbd>Esc</kbd> 关闭';
+  panel.appendChild(hint);
+
   var ql2 = q.toLowerCase();
   var langPool = libLangs().concat(resLangs());
   var hitLang = null;
@@ -6252,6 +6407,24 @@ window.cnReset = function(){
   location.reload();
 };
 
+/* 首次访问提示：关一次就不再出现 */
+(function(){
+  var el = $('demoTip');
+  if(!el) return;
+  var seen = null;
+  try{ seen = localStorage.getItem('cn_tip_v1'); }catch(e){}
+  if(!seen){
+    el.hidden = false;
+    /* 手机上停留太久会挡内容，7 秒后自动收起（手动关过就永久记住） */
+    setTimeout(function(){ if(!el.hidden) el.hidden = true; }, 7000);
+  }
+  var btn = $('demoTipClose');
+  if(btn) btn.addEventListener('click', function(){
+    el.hidden = true;
+    try{ localStorage.setItem('cn_tip_v1', '1'); }catch(e){}
+  });
+})();
+
 /* 手机端搜索框太窄，占位符文字会被截断，按宽度换短文案 */
 function fitSearchPlaceholder(){
   var el = $('searchInput');
@@ -6272,7 +6445,11 @@ renderLib();
 renderMine();
 renderMembers();
 renderIdeas();
-renderRes();
+/* 资源库有 164 条知识点，首屏先不画（进资源库时才渲染），减轻首屏负担 */
+(function(){
+  var n = $('resCodeN'); if(n) n.textContent = snippets.length;
+  var k = $('resKnowN'); if(k) k.textContent = knowledge.length;
+})();
 typeLoop();
 </script>
 </body>
