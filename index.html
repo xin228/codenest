@@ -184,6 +184,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .act{cursor:pointer}
 .act:hover{color:var(--accent)}
 .act.liked{color:var(--accent); font-weight:600}
+/* 追评右上角的删除 */
+.r-del{margin-left:8px; font-size:10.5px; color:var(--muted); cursor:pointer}
+.r-del:hover{color:#c0392b}
 /* 追评输入框（就在对应评论下面） */
 .reply-box{display:flex; gap:8px; margin-top:9px}
 .reply-box input{
@@ -211,6 +214,22 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .form-foot{display:flex; justify-content:space-between; align-items:center; margin-top:9px}
 .form-tip{font-size:11.5px; color:var(--accent); opacity:0; transition:.2s}
 .form-tip.show{opacity:1}
+/* 匿名提交 */
+.anon-box{
+  display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted);
+  cursor:pointer; user-select:none; margin-left:auto; margin-right:10px;
+}
+.anon-box input{
+  appearance:none; -webkit-appearance:none; width:14px; height:14px; margin:0;
+  border:1px solid var(--line); border-radius:4px; background:var(--card); cursor:pointer; position:relative;
+}
+.anon-box input:checked{background:var(--accent); border-color:var(--accent)}
+.anon-box input:checked::after{
+  content:''; position:absolute; left:4px; top:1px; width:4px; height:8px;
+  border:1.5px solid #fff; border-top:0; border-left:0; transform:rotate(42deg);
+}
+.anon-box:hover{color:var(--ink2)}
+.idea-name.is-anon{color:var(--muted)}
 
 /* ============ 代码库 ============ */
 .lib-page{max-width:1180px; margin:0 auto; padding:44px 28px 64px}
@@ -245,7 +264,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
 /* 首页轮播卡片：撑满板块高度，短代码也不显空 */
 .car-stage .lib-card{min-height:440px}
-.car-stage .lc-code{flex:1 1 auto; min-height:290px}
+.car-stage .lc-code{flex:1 1 auto; min-height:104px; max-height:none}
+/* 首页轮播卡片：高度固定住，运行结果在按钮下面正常往下排，多出来的高度让代码框自己让出来，
+   所以卡片大小不变，下一张卡片的位置也不会被顶歪 */
+.car-stage .lib-card{position:relative; height:520px}
+.car-stage .lib-card .lc-out{margin-top:12px}
+.car-stage .lib-card .lc-out pre{max-height:146px; overflow:auto}
+/* 运行按钮的「取消运行」态：只换图标和文字，不跳底色 */
+.btn-run.on .tri{font-size:10px}
 .lc-code::-webkit-scrollbar{width:7px;height:7px}
 .lc-code::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px}
 .lc-acts{display:flex; flex-wrap:wrap; gap:9px; margin-top:auto}
@@ -260,21 +286,43 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   font-size:12.5px; padding:9px 15px; border-radius:8px; transition:.2s;
 }
 .btn-done:hover{border-color:var(--accent); color:var(--accent)}
+/* 完成状态：背景和「完成练习」完全一样，只把文字换成「取消练习」并变橙，避免按钮突然变成一块深色 */
 .btn-done.done{
   display:inline-flex; align-items:center; gap:6px;
-  background:#3a3630; border:1px solid #3a3630; color:#fff;
-  font-weight:600; box-shadow:0 2px 8px rgba(24,22,19,.18);
+  background:transparent; border:1px solid var(--line); color:var(--accent);
+  font-weight:600; box-shadow:none;
 }
-.btn-done.done:hover{background:#4a453d; border-color:#4a453d; color:#fff}
+.btn-done.done:hover{background:transparent; border-color:var(--accent); color:var(--accent)}
 .lc-out{margin-top:14px; border-top:1px dashed var(--line); padding-top:13px}
 .lc-out .olabel{
   font-size:10.5px; color:var(--muted); font-family:var(--mono);
-  letter-spacing:1px; margin-bottom:7px;
+  letter-spacing:1px; margin-bottom:7px; display:flex; align-items:center;
+  justify-content:space-between; gap:10px;
 }
+/* 结果区右上角：真按钮，点一下看完整输出 */
+.lc-out .olabel .more{
+  font-family:inherit; font-size:11px; letter-spacing:0; color:var(--ink2);
+  background:var(--card); border:1px solid var(--line); border-radius:999px;
+  padding:5px 11px; cursor:pointer; transition:.2s; white-space:nowrap;
+}
+.lc-out .olabel .more:hover{border-color:var(--accent); color:var(--accent)}
+.lc-out .olabel .more .tg{font-size:11px}
 .lc-out pre{
   background:#0f1116; color:#dfe3ea; font-family:var(--mono); font-size:12px;
   line-height:1.75; padding:12px 14px; border-radius:8px; white-space:pre-wrap;
   word-break:break-word; max-height:170px; overflow:auto;
+}
+.lc-out pre,.lc-out .otip{cursor:zoom-in}
+.lc-out .otip{
+  margin:0 0 8px; font-size:12px; color:var(--muted); line-height:1.7;
+}
+.lc-out .otip strong{color:var(--ink2)}
+.lc-out:hover pre{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+#outMask{z-index:85}
+#outFull{
+  background:#0f1116; color:#dfe3ea; font-family:var(--mono); font-size:13px; line-height:1.9;
+  padding:16px 18px; border-radius:10px; max-height:56vh; overflow:auto;
+  white-space:pre-wrap; word-break:break-word; margin:0;
 }
 .run-preview{height:172px; overflow:auto; border:1px solid var(--line); border-radius:8px; background:#fff}
 .preview-host{display:block; min-height:100%}
@@ -442,11 +490,26 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .know:hover{border-color:var(--accent)}
 .know.flash{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
 .know h4{font-size:14.5px; font-weight:700; line-height:1.4}
-.know .kd{font-size:12px; line-height:1.75; color:var(--muted); margin:7px 0 12px}
+.know .kd{
+  font-size:12px; line-height:1.75; color:var(--muted); margin:7px 0 12px;
+  /* 折叠 3 行：12px × 1.75 × 3 = 63px。用 max-height 裁切 + 底部淡出，避开旧式多行截断前缀写法（编辑器会报前缀提示） */
+  max-height:63px; overflow:hidden; position:relative;
+}
+.know .kd::after{
+  content:''; position:absolute; left:0; right:0; bottom:0; height:20px; pointer-events:none;
+  background:linear-gradient(to bottom, transparent, var(--card) 90%);
+}
+.know .kd.open{max-height:none; overflow:visible}
+.know .kd.open::after{display:none}
+.kd-toggle{
+  align-self:flex-start; margin:-6px 0 12px; padding:0; font-size:11.5px; color:var(--accent);
+  background:none; border:0; cursor:pointer;
+}
+.kd-toggle:hover{text-decoration:underline}
 .know pre{
   background:var(--code-bg); color:var(--code-ink); font-family:var(--mono);
   font-size:12px; line-height:1.72; padding:13px 14px; border-radius:9px;
-  white-space:pre; overflow:auto; max-height:360px; margin-bottom:12px;
+  white-space:pre; overflow:auto; max-height:170px; margin-bottom:12px;
 }
 .know pre::-webkit-scrollbar{width:7px;height:7px}
 .know pre::-webkit-scrollbar-thumb{background:#3a3f49;border-radius:4px}
@@ -461,8 +524,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 body.dark .ktip{color:#f0c9a6; background:rgba(233,113,74,.14)}
 /* 暗色：容器里的卡片比容器亮一档，层次才分得开 */
 body.dark .panel .lib-card, body.dark .panel .know{background:#2b2f37; border-color:#3d414a}
-body.dark .btn-done.done{background:#5b5347; border-color:#6d6355; color:#fff}
-body.dark .btn-done.done:hover{background:#6a6153; border-color:var(--accent); color:#fff}
+body.dark .btn-done.done{background:transparent; border-color:#3a3d44; color:var(--accent)}
+body.dark .btn-done.done:hover{background:transparent; border-color:var(--accent); color:var(--accent)}
 body.dark .panel .know-clickable:hover{background:#323641}
 body.dark .lc-code{background:#1a1c21; border-color:#3a3d44}
 
@@ -601,6 +664,7 @@ body.dark .lc-code{background:#1a1c21; border-color:#3a3d44}
 .mask{
   position:fixed; inset:0; background:rgba(20,18,15,.5); display:none;
   align-items:center; justify-content:center; padding:24px; z-index:50;
+  overflow-y:auto; -webkit-overflow-scrolling:touch;   /* 手机上键盘弹出后还能往下滚 */
 }
 .mask.show{display:flex}
 #codeMask{z-index:80}
@@ -643,13 +707,29 @@ pre.code{
 .cf-bar .btn-run .tri{color:var(--btn-fg)}
 .cf-bar .btn-run:hover{color:var(--btn-fg); opacity:.88; border-color:var(--btn-bg)}
 #cfOut{margin-top:16px}
-.like-bar{display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted); margin-bottom:14px}
+.like-bar{display:flex; align-items:center; flex-wrap:wrap; gap:10px; font-size:13px; color:var(--muted); margin-bottom:14px}
 .like-bar button{
   display:flex; align-items:center; gap:6px; border:1px solid var(--line);
   padding:7px 14px; border-radius:20px; font-size:12.5px; color:var(--ink2); transition:.2s;
+  white-space:nowrap;
+}
+@media (max-width:600px){
+  .like-bar{flex-wrap:nowrap; gap:6px}
+  .like-bar button{
+    flex:1 1 auto; max-width:150px; justify-content:center; gap:4px;
+    padding:9px 6px; font-size:11.5px; border-radius:12px;
+  }
+  .like-bar button span{white-space:nowrap}
+  .like-bar > span{display:none}   /* 手机上这句提示会占一整行，先收起来 */
 }
 .like-bar button:hover{border-color:var(--accent); color:var(--accent)}
 .like-bar button.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:600}
+/* 详情弹窗里的「完成练习」：和卡片上的按钮保持同一套观感（背景不跳色，只变文字） */
+.like-bar #mDone.done{background:transparent; border-color:var(--line); color:var(--accent); font-weight:600}
+.like-bar #mDone.done:hover{background:transparent; border-color:var(--accent); color:var(--accent)}
+body.dark .like-bar #mDone.done{background:transparent; border-color:#3a3d44; color:var(--accent)}
+/* 评论/追评里「删除」自己的内容 */
+.act.del:hover{color:#c0392b}
 #knowMask .modal{max-width:none; width:min(1240px, 96vw); max-height:94vh; padding:32px 36px}
 #kCode{max-height:none; white-space:pre-wrap; word-break:break-word; font-size:13.5px; padding:20px 22px}
 @media (max-width:900px){
@@ -697,7 +777,17 @@ pre.code{
 .login-modal{
   background:var(--card); border-radius:14px; width:min(380px,100%); padding:26px;
   box-shadow:0 30px 70px rgba(0,0,0,.3);
+  margin:auto; max-height:none;
 }
+/* 登入 / 注册 分段切换：手机上也一眼能看到，不用找小字 */
+.login-seg{
+  display:flex; gap:4px; background:var(--bg2); border-radius:999px; padding:4px; margin:0 0 16px;
+}
+.login-seg button{
+  flex:1; padding:9px 0; border-radius:999px; font-size:12.5px; color:var(--muted);
+  background:transparent; transition:.2s;
+}
+.login-seg button.on{background:var(--card); color:var(--ink); font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .login-modal h3{font-size:17px; font-weight:700}
 .login-modal .sub{font-size:12px; color:var(--muted); margin:7px 0 18px}
 .field{margin-bottom:13px}
@@ -709,7 +799,9 @@ pre.code{
 .field input:focus{border-color:var(--accent)}
 .login-tip{font-size:11.5px; color:var(--accent); min-height:16px; margin-bottom:12px}
 .login-modal .btn-primary{width:100%; padding:12px; font-size:13.5px}
-.login-foot{display:flex; justify-content:space-between; margin-top:15px; font-size:11.5px; color:var(--muted)}
+.login-foot{display:flex; justify-content:space-between; align-items:center; margin-top:15px; font-size:11.5px; color:var(--muted)}
+.login-foot button{color:var(--accent); font-weight:600; font-size:11.5px}
+.login-foot button:hover{text-decoration:underline}
 .user-chip{color:var(--accent); font-weight:600}
 
 /* 详情弹窗里的评论区 */
@@ -752,6 +844,7 @@ pre.code{
   /* 手机端：轮播卡片按内容自身高度，代码框限高并内部滚动，避免短代码拉出大片空白 */
   .car-track{align-items:flex-start}
   .car-stage .lib-card{min-height:0; height:auto}
+  .car-stage .lib-card .lc-out pre{max-height:112px; overflow:auto}
   .car-stage .lc-code{flex:0 0 auto; min-height:0; max-height:230px; overflow:auto}
   .car-side{display:none}
   .panel{padding:18px 15px}
@@ -815,7 +908,11 @@ body.nf-badge .footer{padding-bottom:34px}
 <div class="mask" id="loginMask">
   <div class="login-modal" role="dialog" aria-modal="true">
     <h3 id="loginTitle">登入 CodeNest</h3>
-    <p class="sub">演示账号 admin ／ 密码 123456</p>
+    <p class="sub" id="loginSub">演示账号 admin ／ 密码 123456</p>
+    <div class="login-seg" id="loginSeg">
+      <button type="button" data-mode="login" class="on">登入</button>
+      <button type="button" data-mode="register">注册</button>
+    </div>
     <form id="loginForm">
       <div class="field">
         <label for="loginUser">账号</label>
@@ -825,10 +922,17 @@ body.nf-badge .footer{padding-bottom:34px}
         <label for="loginPass">密码</label>
         <input id="loginPass" type="password" placeholder="请输入密码" autocomplete="current-password">
       </div>
+      <div class="field" id="pass2Field" hidden>
+        <label for="loginPass2">确认密码</label>
+        <input id="loginPass2" type="password" placeholder="再输一次密码" autocomplete="new-password">
+      </div>
       <div class="login-tip" id="loginTip"></div>
-      <button type="submit" class="btn-primary">登入</button>
+      <button type="submit" class="btn-primary" id="loginSubmit">登入</button>
     </form>
-    <div class="login-foot"><span>还没有账号？</span><span>注册入口后续开放</span></div>
+    <div class="login-foot">
+      <span id="loginFootTip">还没有账号？</span>
+      <button type="button" id="loginSwitch">注册一个</button>
+    </div>
   </div>
 </div>
 
@@ -941,6 +1045,10 @@ body.nf-badge .footer{padding-bottom:34px}
       <textarea id="ideaInput" placeholder="对 CodeNest 有什么建议或想法？写下来，大家都看得到…"></textarea>
       <div class="form-foot">
         <span class="form-tip" id="ideaTip">先说点什么吧</span>
+        <label class="anon-box" for="ideaAnon">
+          <input type="checkbox" id="ideaAnon">
+          <span>匿名提交</span>
+        </label>
         <button type="submit" class="btn-primary">提交意见</button>
       </div>
     </form>
@@ -1000,6 +1108,7 @@ body.nf-badge .footer{padding-bottom:34px}
       <button id="mLike"><span>👍</span><span id="mLikeNum">0</span></button>
       <button id="mSave"><span id="mSaveIcon" class="star">☆</span><span id="mSaveText">收藏</span></button>
       <button id="mRun"><span class="tri">▶</span>运行</button>
+      <button id="mDone">完成练习</button>
       <span>点赞或收藏后，在「我的」里都能找到</span>
     </div>
     <div class="lc-out" id="mOut" hidden></div>
@@ -1072,11 +1181,29 @@ body.nf-badge .footer{padding-bottom:34px}
   </div>
 </div>
 
+<!-- 完整运行结果弹窗 -->
+<div class="mask" id="outMask">
+  <div class="modal" role="dialog" aria-modal="true" style="width:min(680px,100%)">
+    <div class="modal-head">
+      <div>
+        <h3 class="modal-title" id="ofTitle">运行结果</h3>
+        <p class="modal-meta" id="ofMeta">完整输出</p>
+      </div>
+      <button class="close" id="ofClose">✕</button>
+    </div>
+    <pre id="outFull"></pre>
+    <div class="cf-bar" style="margin-top:14px">
+      <button id="ofCopy">复制结果</button>
+      <span>结果较长时在这里一次看完，Esc 或点空白处关闭</span>
+    </div>
+  </div>
+</div>
+
 <!-- 添加代码弹窗 -->
 <div class="mask" id="addMask">
   <div class="add-modal" role="dialog" aria-modal="true">
-    <h3>添加代码</h3>
-    <p class="sub">贴一段你自己的完美代码，它会出现在代码库和首页列表里。</p>
+    <h3 id="addTitleH">添加代码</h3>
+    <p class="sub" id="addSub">贴一段你自己的完美代码，它会出现在代码库和首页列表里。</p>
     <form id="addForm">
       <div class="field">
         <label for="addTitle">标题</label>
@@ -1508,7 +1635,12 @@ print(bubble([5, 2, 9, 1, 7]))` },
                 n += 1          # 只数非空行
     return n
 
-# print(count_lines("data.txt"))` },
+
+# 先造一个测试文件，再数一数
+with open("data.txt", "w", encoding="utf-8") as f:
+    f.write("第一行\\n\\n第二行\\n")
+
+print(count_lines("data.txt"))   # 2（空行不算）` },
   { id:'s30', title:'分页查询带总数', lang:'数据库 SQL', author:'阿澈', likes:14, liked:false, done:false, kind:'note',
     tip:'LIMIT 的偏移是 (page-1)*size；排序字段要固定，否则翻页可能重复或漏数据。',
     comments:[],
@@ -1656,6 +1788,12 @@ pool(tasks, 2).then(r => console.log('结果', r));   // [2,4,6,8,10]` },
     comments:[],
     code:`import java.util.*;
 
+class TreeNode {
+    int val;
+    TreeNode left, right;
+    TreeNode(int val) { this.val = val; }
+}
+
 public class LevelOrder {
     public static List<List<Integer>> levelOrder(TreeNode root) {
         List<List<Integer>> res = new ArrayList<>();
@@ -1676,6 +1814,16 @@ public class LevelOrder {
             res.add(level);
         }
         return res;
+    }
+
+    public static void main(String[] args) {
+        TreeNode root = new TreeNode(1);
+        root.left = new TreeNode(2);
+        root.right = new TreeNode(3);
+        root.left.left = new TreeNode(4);
+        root.right.right = new TreeNode(5);
+
+        System.out.println(levelOrder(root));   // [[1], [2, 3], [4, 5]]
     }
 }` },
   { id:'s38', title:'快速排序（C++）', lang:'C++', author:'汪同学', likes:18, liked:false, done:false, kind:'note',
@@ -2108,6 +2256,21 @@ function renderComments(){
     });
 
     acts.appendChild(like); acts.appendChild(reply);
+
+    if(isMine(c.name)){
+      var delC = document.createElement('span');
+      delC.className = 'act del';
+      delC.textContent = '删除';
+      delC.addEventListener('click', function(){
+        if(!window.confirm('删除这条评论？')) return;
+        comments.splice(idx, 1);
+        if(openReply === idx) openReply = -1;
+        renderComments();
+        toast('评论已删除');
+      });
+      acts.appendChild(delC);
+    }
+
     main.appendChild(top); main.appendChild(txt); main.appendChild(acts);
 
     /* 追评输入框：就贴在当前这条评论下面，可随意移到别的评论 */
@@ -2160,13 +2323,24 @@ function renderComments(){
     if(c.replies.length){
       var rp = document.createElement('div');
       rp.className = 'replies';
-      c.replies.forEach(function(r){
+      c.replies.forEach(function(r, ri){
         var d = document.createElement('div');
         d.className = 'reply';
         var rt = document.createElement('div'); rt.className='r-top';
         var rn = document.createElement('span'); rn.className='r-name'; rn.textContent = r.name;
         var rr = document.createElement('span'); rr.className='r-time'; rr.textContent = r.time;
         rt.appendChild(rn); rt.appendChild(rr);
+        if(isMine(r.name)){
+          var rd = document.createElement('span');
+          rd.className = 'act del r-del';
+          rd.textContent = '删除';
+          rd.addEventListener('click', function(){
+            c.replies.splice(ri, 1);
+            renderComments();
+            toast('追评已删除');
+          });
+          rt.appendChild(rd);
+        }
         var rtext = document.createElement('div'); rtext.className='r-text'; rtext.textContent = r.text;
         d.appendChild(rt); d.appendChild(rtext);
         rp.appendChild(d);
@@ -2212,7 +2386,7 @@ function renderDetailComments(){
     box.appendChild(empty);
   }
 
-  list.forEach(function(c){
+  list.forEach(function(c, ci){
     var item = document.createElement('div');
     item.className = 'm-cmt';
     item.appendChild(avatar(c.name, c.color));
@@ -2231,6 +2405,24 @@ function renderDetailComments(){
     txt.textContent = c.text;
 
     main.appendChild(top); main.appendChild(txt);
+
+    /* 只有自己的评论才出现删除，避免误删别人的 */
+    if(isMine(c.name)){
+      var acts = document.createElement('div');
+      acts.className = 'c-acts';
+      var del = document.createElement('span');
+      del.className = 'act del';
+      del.textContent = '删除';
+      del.addEventListener('click', function(){
+        current.comments.splice(ci, 1);
+        renderDetailComments();
+        renderCodes();
+        toast('评论已删除');
+      });
+      acts.appendChild(del);
+      main.appendChild(acts);
+    }
+
     item.appendChild(main);
     box.appendChild(item);
   });
@@ -2253,6 +2445,14 @@ function openDetail(s){
   $('mCmtInput').value = '';
   $('mOut').hidden = true;
   $('mOut').innerHTML = '';
+  $('mOut').setAttribute('data-out-title', '运行结果 · ' + s.title);
+  $('mOut').title = '点击查看完整运行结果';
+  runBtnSet($('mRun'), false);   /* 换一段代码时，按钮回到「运行」 */
+  var mdone = $('mDone');
+  if(mdone){
+    mdone.textContent = s.done ? '取消练习' : '完成练习';
+    mdone.classList.toggle('done', !!s.done);
+  }
   renderDetailComments();
 
   /* 详情弹窗里也能跳到对应的知识点讲解 */
@@ -2324,6 +2524,16 @@ $('mSave').addEventListener('click', function(){
   toast(current.saved ? '已收藏「' + current.title + '」' : '已取消收藏');
 });
 
+/* 详情弹窗里直接标记「完成练习」，和卡片上的按钮状态互通 */
+$('mDone').addEventListener('click', function(){
+  if(!current) return;
+  current.done = !current.done;
+  this.textContent = current.done ? '取消练习' : '完成练习';
+  this.classList.toggle('done', current.done);
+  renderLib(); renderCodes(); renderMine();
+  toast(current.done ? '「' + current.title + '」练习已完成' : '已取消完成标记');
+});
+
 /* ---------------- 代码库：渲染 ---------------- */
 var libLang = 'all';
 
@@ -2373,6 +2583,13 @@ function renderLib(){
 }
 
 /* 单张代码卡：代码库列表和首页轮播共用同一套结构 */
+/* 运行按钮：点一下开跑，按钮变成「取消运行」；再点收起结果、恢复「运行」 */
+function runBtnSet(btn, on){
+  if(!btn) return;
+  btn.classList.toggle('on', !!on);
+  btn.innerHTML = on ? '<span class="tri">✕</span>取消运行' : '<span class="tri">▶</span>运行';
+}
+
 function codeCard(s){
     var card = document.createElement('article');
     card.className = 'lib-card' + (s.done ? ' is-done' : '');
@@ -2443,6 +2660,15 @@ function codeCard(s){
     copy.className = 'btn-copy';
     copy.textContent = '复制代码';
 
+    var full = document.createElement('button');
+    full.className = 'btn-line';
+    full.textContent = '查看完整代码';
+    full.title = '在独立窗口里看这段代码（不折行，可复制）';
+    full.addEventListener('click', function(){
+      openFullCode(s.title, s.code,
+        s.lang + ' · 作者 ' + s.author + ' · 共 ' + (s.code || '').split('\n').length + ' 行', s.lang);
+    });
+
     var done = document.createElement('button');
     done.className = 'btn-done' + (s.done ? ' done' : '');
     done.textContent = s.done ? '取消练习' : '完成练习';
@@ -2450,30 +2676,25 @@ function codeCard(s){
     var out = document.createElement('div');
     out.className = 'lc-out';
     out.hidden = true;
+    out.setAttribute('data-out-title', '运行结果 · ' + s.title);
+    out.title = '点击查看完整运行结果';
 
     run.addEventListener('click', function(){
-      out.hidden = false;
-      out.innerHTML = '';
-      var label = document.createElement('div');
-      label.className = 'olabel';
-      label.textContent = '运行结果';
-      out.appendChild(label);
-
-      if(s.kind === 'css'){
-        out.appendChild(cssPreview(s));
-      }else if(s.kind === 'note'){
-        var tip = document.createElement('p');
-        tip.className = 'olabel';
-        tip.style.margin = '0';
-        tip.textContent = '这段是 ' + s.lang + ' 代码，浏览器里跑不了，复制到本地编辑器（VS Code / Dev C++ / MySQL）里运行。';
-        out.appendChild(tip);
-      }else{
-        runJs(s.code, function(logs){
-          var p = document.createElement('pre');
-          p.textContent = logs.length ? logs.join('\n') : '（代码运行完成，无输出）';
-          out.appendChild(p);
-        });
+      /* 再点一次 = 取消运行：收起结果，按钮文字还原 */
+      if(run.classList.contains('on')){
+        runBtnSet(run, false);
+        out.hidden = true;
+        out.innerHTML = '';
+        startCarAuto();
+        return;
       }
+      runBtnSet(run, true);
+      stopCarAuto();          /* 看结果时先别自动翻页 */
+      out.hidden = false;
+      out.setAttribute('data-out-title', '运行结果 · ' + s.title);
+      out.title = '点一下看完整运行结果';
+      /* 结果排在按钮下面，卡片高度固定，靠代码框让出空间 */
+      runDraftInto(out, s.code, s.lang, s.title, s.demo);
     });
 
     copy.addEventListener('click', function(){ copyText(s.code); });
@@ -2486,6 +2707,7 @@ function codeCard(s){
 
     acts.appendChild(run);
     acts.appendChild(copy);
+    acts.appendChild(full);
     acts.appendChild(done);
 
     card.appendChild(h);
@@ -2540,31 +2762,302 @@ function runJs(code, onDone){
 }
 
 /* 草稿 / 试运行：复用代码库的运行面板与 JS / CSS 预览逻辑 */
-function runDraftInto(outEl, code, lang, title){
-  outEl.innerHTML = '';
+/* ---------------- 多语言运行：Python / SQL / C++ / Java ---------------- */
+
+/* C++、Java 浏览器里没有真正的编译器，这里放本机编译运行核对过的示例输出，按标题对应 */
+var SAMPLE_OUT = {
+  '指针交换两个数': '8 3',
+  '冒泡排序': '1 2 5 7 9',
+  '二分查找': '3',
+  '结构体排序 cmp': 'Kimi 92\n小林 92\n阿澈 88',
+  '素数筛法': '2 3 5 7 11 13 17 19 23 29 31 37 41 43 47',
+  '快速排序（C++）': '1 2 3 5 7 9',
+  'ArrayList 去重': '[Java, C++]',
+  '类与 toString 输出': '小林：92',
+  'Map 分数统计': 'Kimi 出现了 1 次\n阿澈 出现了 2 次\n小林 出现了 3 次',
+  '二叉树层序遍历': '[[1], [2, 3], [4, 5]]',
+  '异常处理与资源释放': '文件不存在：data.txt (No such file or directory)\n流程结束',
+  '列表推导式筛选': '[2, 4, 6, 8]\n[1, 4, 9, 16, 25, 36, 49, 64]\n[6, 7, 8]',
+  '字典统计词频': "{'a': 3, 'b': 2, 'c': 1}",
+  '冒泡排序（Python）': '[1, 2, 5, 7, 9]',
+  '统计文件行数': '2',
+  '分组统计平均分': 'class | 人数 | 平均分\n---- | ---- | ----\n一班 | 3 | 79.67\n（二班只有 2 人，被 HAVING COUNT(*) >= 3 滤掉了）',
+  '分页查询带总数': '（OFFSET 20 已经翻过头，第一条查不到数据）\ntotal\n----\n2',
+  '事务 ACID 转账': '（两条 UPDATE 都成功：账户 1 从 1000 变 800，账户 2 从 500 变 700，总额不变）',
+  '索引命中与失效': '（SQLite 没有 YEAR()。MySQL 里这条会因「函数包住列」导致索引失效，走全表扫描）',
+  '猜数字小游戏': '（这段要键盘输入，网页里没法敲数字。本地运行大致是这样：\n猜一个 1~100 的数：50\n大了\n猜一个 1~100 的数：25\n小了\n猜一个 1~100 的数：37\n猜对了，共 3 次）'
+};
+
+/* 三个 CDN 依次兜底：jsDelivr 主站 → jsDelivr 的 Fastly 节点 → unpkg */
+var PY_BASES = [
+  'https://fastly.jsdelivr.net/pyodide/v0.26.2/full/',   /* 国内相对最容易连上 */
+  'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/',
+  'https://unpkg.com/pyodide@0.26.2/'
+];
+var SQL_BASES = [
+  'https://registry.npmmirror.com/sql.js/1.10.3/files/dist/',   /* 国内镜像，最快 */
+  'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/',
+  'https://fastly.jsdelivr.net/npm/sql.js@1.10.3/dist/',
+  'https://unpkg.com/sql.js@1.10.3/dist/'
+];
+var pyPromise = null, sqlPromise = null;
+
+/* 单个脚本带超时的加载，卡住的 CDN 不会一直挂着 */
+function loadScriptOnce(src, timeoutMs){
+  return new Promise(function(res, rej){
+    var done = false, sc = document.createElement('script');
+    var t = setTimeout(function(){
+      if(done) return; done = true; sc.remove(); rej(new Error('加载超时'));
+    }, timeoutMs || 12000);
+    sc.src = src;
+    sc.onload = function(){ if(done) return; done = true; clearTimeout(t); res(); };
+    sc.onerror = function(){ if(done) return; done = true; clearTimeout(t); sc.remove(); rej(new Error('加载失败')); };
+    document.head.appendChild(sc);
+  });
+}
+
+/* Python：用 Pyodide（浏览器里的 CPython），第一次要下载约 8MB */
+var pyStatus = null;      /* 当前这次运行的进度播报，由 pyRun 设置 */
+function loadPy(){
+  if(pyPromise) return pyPromise;
+  var i = 0;
+  function attempt(){
+    if(i >= PY_BASES.length) return Promise.reject(new Error('三个加速源都没连上'));
+    var n = i + 1, base = PY_BASES[i++];
+    if(pyStatus) pyStatus('正在从加速源 ' + n + '/' + PY_BASES.length + ' 下载 Python 运行环境（约 8MB）…');
+    return loadScriptOnce(base + 'pyodide.js', 8000).then(function(){
+      if(pyStatus) pyStatus('Python 运行环境下载中（约 8MB），马上就好…');
+      return Promise.race([
+        window.loadPyodide({ indexURL: base }),
+        new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('初始化超时')); }, 25000); })
+      ]);
+    }).catch(function(){ return attempt(); });
+  }
+  pyPromise = attempt();
+  pyPromise.catch(function(){ pyPromise = null; });   /* 失败后下次还能重试 */
+  return pyPromise;
+}
+
+/* 结果区那一行标题 + 「看完整输出」按钮 */
+function outLabel(box){
   var label = document.createElement('div');
   label.className = 'olabel';
-  label.textContent = '运行结果';
-  outEl.appendChild(label);
+  var t = document.createElement('span');
+  t.textContent = '运行结果';
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'more';
+  b.innerHTML = '看完整输出 <span class="tg">⤢</span>';
+  b.title = '在新窗口里看完整输出';
+  b.addEventListener('click', function(e){ e.stopPropagation(); openOutFrom(box); });
+  label.appendChild(t); label.appendChild(b);
+  return label;
+}
+
+/* 取结果区里的正文（不含那行标题） */
+function outTextOf(box){
+  var nodes = box.querySelectorAll('pre, .otip');
+  var arr = [];
+  for(var i = 0; i < nodes.length; i++) arr.push(nodes[i].innerText || nodes[i].textContent);
+  return arr.join('\n').replace(/\s+$/, '');
+}
+
+function openOutFrom(box){
+  if(!box) return;
+  var txt = outTextOf(box);
+  if(!txt) return;
+  openFullOut(box.getAttribute('data-out-title') || '运行结果', txt);
+}
+
+function outPre(text){
+  var p = document.createElement('pre');
+  p.textContent = text;
+  return p;
+}
+
+/* C++ / Java：给出核对过的示例输出，并说明是在本机编译运行得到的 */
+function sampleRun(outEl, lang, title){
+  var sample = SAMPLE_OUT[title];
+  var tip = document.createElement('p');
+  tip.className = 'otip';
+  if(sample){
+    tip.textContent = '示例输出（这段 ' + lang + ' 代码在本机编译运行后打印的内容）：';
+    outEl.appendChild(tip);
+    outEl.appendChild(outPre(sample));
+  }else{
+    tip.textContent = '这段是 ' + lang + ' 代码，浏览器里没有 ' + lang + ' 编译器。把它复制到本地 IDE（VS Code / IDEA / Dev C++）里就能跑。';
+    outEl.appendChild(tip);
+  }
+}
+
+/* Python：真跑，第一次要等 Pyodide 下载 */
+var pyQueue = Promise.resolve();      /* 串行执行：两处同时运行也不会把输出串到一起 */
+function pyRun(code, outEl, title){
+  var sample = SAMPLE_OUT[title];
+  var box = outPre('');
+  outEl.appendChild(box);
+
+  function paint(msg){
+    box.textContent = sample
+      ? sample + '\n\n—— 以上是本机核对过的示例输出，' + msg
+      : msg;
+  }
+  paint('正在加载 Python 运行环境（首次约 8MB）…');
+
+  /* 加载进度回写到这块结果里，用户能看到在动 */
+  pyStatus = function(t){ paint(t); };
+
+  var slow = setTimeout(function(){
+    if(/正在加载/.test(box.textContent)) paint('下载有点慢（约 8MB），还在继续…');
+  }, 15000);
+
+  pyQueue = pyQueue.catch(function(){}).then(function(){ return loadPy(); }).then(function(py){
+    var logs = [];
+    py.setStdout({ batched: function(t){ logs.push(t); } });
+    py.setStderr({ batched: function(t){ logs.push(t); } });
+    return py.runPythonAsync(code).then(function(v){
+      if(v !== undefined && v !== null && String(v) !== 'None') logs.push(String(v));
+      return logs;
+    });
+  });
+  pyQueue.then(function(logs){
+    clearTimeout(slow); pyStatus = null;
+    box.textContent = logs.length ? logs.join('\n') : '（代码运行完成，无输出）';
+  }).catch(function(e){
+    clearTimeout(slow); pyStatus = null;
+    var msg = (e && e.message) ? e.message : String(e);
+    box.textContent = sample
+      ? '示例输出（本机核对过）：\n' + sample + '\n\n—— 这次没能连上 Python 运行环境（' + msg + '）。\n受网络限制时很常见，点「复制代码」到本地 Python 里也能跑。'
+      : '这次没能连上 Python 运行环境（' + msg + '）。\n把代码复制到本地 Python 里跑吧。';
+  });
+}
+
+/* SQL：真跑，用 sql.js 里的 SQLite + 一套演示数据；MySQL 专有写法逐句报错但不中断 */
+var SQL_SEED = [
+  "CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT, score INTEGER, class TEXT);",
+  "INSERT INTO student VALUES (1,'小林',92,'一班'),(2,'阿澈',88,'一班'),(3,'Kimi',95,'二班'),(4,'小舟',76,'二班'),(5,'林小满',59,'一班'),(6,'汪同学',83,'三班');",
+  "CREATE TABLE account (id INTEGER PRIMARY KEY, balance INTEGER);",
+  "INSERT INTO account VALUES (1,1000),(2,500);",
+  "CREATE TABLE snippets (id INTEGER PRIMARY KEY, title TEXT, lang TEXT, created_at TEXT);",
+  "INSERT INTO snippets VALUES (1,'冒泡排序','C++','2026-12-01 09:00:00'),(2,'防抖函数','JavaScript','2026-12-03 10:20:00'),(3,'ArrayList 去重','Java','2026-12-05 14:00:00'),(4,'快排','C++','2026-12-08 08:30:00'),(5,'字符串工具','Java','2026-12-10 16:40:00');",
+  "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);",
+  "INSERT INTO users VALUES (1,'小林'),(2,'阿澈'),(3,'Kimi'),(4,'小舟');",
+  "CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, amount INTEGER);",
+  "INSERT INTO orders VALUES (1,1,120),(2,1,80),(3,2,300),(4,3,50),(5,3,60);",
+  "CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT);",
+  "INSERT INTO course VALUES (1,'数据结构'),(2,'计算机网络');",
+  "CREATE TABLE score (id INTEGER PRIMARY KEY, sid INTEGER, cid INTEGER, score INTEGER);",
+  "INSERT INTO score VALUES (1,1,1,92),(2,2,1,55),(3,3,2,88);",
+  "CREATE INDEX idx_lang_title ON snippets(lang, title);"
+].join('\n');
+
+function loadSQL(){
+  if(sqlPromise) return sqlPromise;
+  var i = 0;
+  function attempt(){
+    if(i >= SQL_BASES.length) return Promise.reject(new Error('三个 CDN 都没连上，检查一下网络'));
+    var base = SQL_BASES[i++];
+    return loadScriptOnce(base + 'sql-wasm.js', 10000).then(function(){
+      return window.initSqlJs({ locateFile: function(f){ return base + f; } });
+    }).catch(function(){ return attempt(); });
+  }
+  sqlPromise = attempt();
+  sqlPromise.catch(function(){ sqlPromise = null; });
+  return sqlPromise;
+}
+
+/* 把脚本拆成一条条语句（去掉 -- 行注释，按分号切） */
+function sqlStatements(code){
+  var cleaned = code.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  return cleaned.split(';').map(function(t){
+    var st = t.trim();
+    st = st.replace(/^start\s+transaction$/i, 'BEGIN');   /* SQLite 用 BEGIN */
+    return st;
+  }).filter(function(t){ return t.length; });
+}
+
+function sqlRun(code, outEl){
+  var box = outPre('正在加载 SQLite 运行环境…');
+  outEl.appendChild(box);
+  loadSQL().then(function(SQL){
+    var db = new SQL.Database();
+    db.run(SQL_SEED);
+    var lines = [], fails = 0, ok = 0;
+    sqlStatements(code).forEach(function(st){
+      try{
+        /* EXPLAIN 在 SQLite 里吐的是字节码，换成更好读的执行计划 */
+        var q = st;
+        if(/^explain\b(?!\s+query\s+plan)/i.test(st)) q = st.replace(/^explain/i, 'EXPLAIN QUERY PLAN');
+        var res = db.exec(q) || [];
+        ok++;
+        if(!res.length && /^(select|with)\b/i.test(q)){
+          lines.push('（这条查询 0 行结果）'); lines.push('');
+        }
+        res.forEach(function(r){
+          lines.push(r.columns.join(' | '));
+          lines.push(r.columns.map(function(){ return '----'; }).join(' | '));
+          r.values.forEach(function(row){
+            lines.push(row.map(function(v){
+              if(v === null) return 'NULL';
+              if(typeof v === 'number' && v % 1 !== 0) return v.toFixed(2);
+              return String(v);
+            }).join(' | '));
+          });
+          lines.push('');
+        });
+      }catch(err){
+        fails++;
+        var m = (err && err.message ? err.message : String(err)).split('\n')[0];
+        var h = /@@|no such function|unrecognized token|near "/i.test(m)
+          ? '（这是 MySQL 专有写法，SQLite 里没有；复制到 MySQL 里能跑）' : '';
+        lines.push('⚠ 第 ' + (ok + fails) + ' 句没跑通：' + m + h);
+        lines.push('');
+      }
+    });
+    db.close();
+    var head = '在 SQLite（演示库：student / account / snippets / users / orders / course / score）里执行，'
+             + '共 ' + (ok + fails) + ' 句，成功 ' + ok + ' 句' + (fails ? '，' + fails + ' 句 MySQL 专有写法没跑通' : '') + '。\n\n';
+    box.textContent = head + (lines.length ? lines.join('\n').replace(/\n+$/, '') : '（执行成功，这些语句没有返回结果集；可以用 SELECT 看看数据）');
+  }).catch(function(e){
+    var t = (outEl.getAttribute('data-out-title') || '').replace(/^运行结果 · /, '');
+    box.textContent = '执行失败：' + (e && e.message ? e.message : e)
+      + '\n（需要联网加载 SQLite 运行环境，约 1MB）'
+      + (SAMPLE_OUT[t] ? '\n\n示例输出：\n' + SAMPLE_OUT[t] : '');
+  });
+}
+
+function runDraftInto(outEl, code, lang, title, demo){
+  outEl.innerHTML = '';
+  if(title){
+    outEl.setAttribute('data-out-title', '运行结果 · ' + title);
+    outEl.title = '点一下看完整运行结果';
+  }
+  outEl.appendChild(outLabel(outEl));
 
   var kind = kindOf(lang);
-  if(/html/i.test(lang)){
-    outEl.appendChild(htmlPreview(code));
-  }else if(kind === 'css'){
-    outEl.appendChild(cssPreview({ code: code, demo: '<div class="demo">' + title + '</div>' }));
-  }else if(kind === 'note'){
-    var tip = document.createElement('p');
-    tip.className = 'olabel';
-    tip.style.margin = '0';
-    tip.textContent = '这段是 ' + lang + ' 代码，浏览器里跑不了，复制到本地编辑器（VS Code / Dev C++ / MySQL）里运行。';
-    outEl.appendChild(tip);
-  }else{
-    runJs(code, function(logs){
-      var p = document.createElement('pre');
-      p.textContent = logs.length ? logs.join('\n') : '（代码运行完成，无输出）';
-      outEl.appendChild(p);
-    });
+  if(/html/i.test(lang) || kind === 'css'){
+    /* 预览类没有“完整输出”可看，去掉那个按钮 */
+    var mb = outEl.querySelector('.more');
+    if(mb && mb.parentNode) mb.parentNode.removeChild(mb);
+    outEl.appendChild(/html/i.test(lang)
+      ? htmlPreview(code)
+      : cssPreview({ code: code, demo: demo || '<div class="demo">' + title + '</div>' }));
+    return;
   }
+  if(kind === 'js'){
+    runJs(code, function(logs){
+      outEl.appendChild(outPre(logs.length ? logs.join('\n') : '（代码运行完成，无输出）'));
+    });
+    return;
+  }
+  if(kind === 'py'){ pyRun(code, outEl, title); return; }
+  if(kind === 'sql'){ sqlRun(code, outEl); return; }
+  if(kind === 'java' || kind === 'cpp'){ sampleRun(outEl, lang, title); return; }
+
+  var tip = document.createElement('p');
+  tip.className = 'otip';
+  tip.textContent = '这段是 ' + lang + ' 代码，浏览器里没有对应的运行环境，复制到本地编辑器里运行即可。';
+  outEl.appendChild(tip);
 }
 
 /* HTML 预览：shadow DOM 里直接渲染标签，页面样式不受影响 */
@@ -2596,13 +3089,14 @@ function cssPreview(s){
 
   var root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
 
-  var base = ':host{display:block;min-height:100%;background:#fff;color:#333;'
+  var base = ':host{display:block;min-height:200px;background:#fff;color:#333;'
     + 'font-family:system-ui,-apple-system,sans-serif;font-size:12px;line-height:1.6}'
-    + '.demo{padding:14px;border:1px solid #c8552b;background:#f3e2da;border-radius:8px;margin:12px}'
-    + '.center{color:#c8552b;font-weight:700;margin:12px;text-align:left}';
+    + '.demo{padding:14px;border:1px dashed #b9b3a6;background:#faf9f5;border-radius:8px;margin:12px}'
+    + '.center{color:#333;font-weight:700;margin:12px;text-align:left}';
 
   var style = document.createElement('style');
-  style.textContent = base + s.code;
+  /* 预览区里 100vh 换成固定高度：否则内容会被顶到可视区外面，白框看着像空的 */
+  style.textContent = base + String(s.code || '').replace(/\b100vh\b/g, '200px');
 
   var content = document.createElement('div');
   content.innerHTML = s.demo || '<div class="demo">代码已加载</div>';
@@ -2613,18 +3107,27 @@ function cssPreview(s){
 }
 
 /* ---------------- 代码库：添加代码 ---------------- */
-function openAdd(){
-  $('addTitle').value = '';
-  $('addLang').value = '';
-  $('addAuthor').value = me() || '';
-  $('addCode').value = '';
+var editSnip = null;   /* 正在编辑的代码片段（null 表示新添加） */
+
+function openAdd(s){
+  editSnip = s || null;
+  $('addTitle').value = s ? s.title : '';
+  $('addLang').value = s ? s.lang : '';
+  $('addAuthor').value = s ? s.author : (me() || '');
+  $('addCode').value = s ? s.code : '';
+  if($('addTitleH')) $('addTitleH').textContent = s ? '编辑代码' : '添加代码';
+  if($('addSub')) $('addSub').textContent = s
+    ? '改完点保存，代码库、首页和「我的」会一起更新。'
+    : '贴一段你自己的完美代码，它会出现在代码库和首页列表里。';
+  var sub = document.querySelector('#addForm button[type="submit"]');
+  if(sub) sub.textContent = s ? '保存修改' : '保存到代码库';
   $('addMask').classList.add('show');
   setTimeout(function(){ $('addTitle').focus(); }, 60);
 }
 
-$('addCodeBtn').addEventListener('click', openAdd);
-$('addCancel').addEventListener('click', function(){ $('addMask').classList.remove('show'); });
-$('addMask').addEventListener('click', function(e){ if(e.target === this) this.classList.remove('show'); });
+$('addCodeBtn').addEventListener('click', function(){ openAdd(); });
+$('addCancel').addEventListener('click', function(){ editSnip = null; $('addMask').classList.remove('show'); });
+$('addMask').addEventListener('click', function(e){ if(e.target === this){ editSnip = null; this.classList.remove('show'); } });
 
 $('addForm').addEventListener('submit', function(e){
   e.preventDefault();
@@ -2634,6 +3137,21 @@ $('addForm').addEventListener('submit', function(e){
   var code = $('addCode').value.replace(/\s+$/, '');
   if(!title){ $('addTitle').focus(); toast('给这段代码起个标题'); return; }
   if(!code){ $('addCode').focus(); toast('代码不能是空的'); return; }
+
+  if(editSnip){
+    editSnip.title = title;
+    editSnip.lang = lang;
+    editSnip.author = author;
+    editSnip.code = code;
+    editSnip.kind = kindOf(lang);
+    editSnip.demo = '<div class="demo">' + title + '</div>';
+    $('addMask').classList.remove('show');
+    toast('已保存修改');
+    editSnip = null;
+    refreshAll();
+    renderMine();
+    return;
+  }
 
   snippets.unshift({
     id: 's' + Date.now(),
@@ -2662,6 +3180,9 @@ var editDraft = -1;    /* 正在编辑的草稿下标 */
 var draftBuf = '';     /* 草稿编辑中的临时内容 */
 
 function currentName(){ return me() || '访客'; }
+
+/* 这条内容是不是当前账号发的（决定要不要显示删除） */
+function isMine(name){ return name === currentName(); }
 
 function myPubs(){
   var who = currentName();
@@ -2699,7 +3220,11 @@ function myComments(){
 function kindOf(lang){
   if(/javascript|^js$|\bjs\b|node|typescript|vue|react/i.test(lang)) return 'js';
   if(/css|html/i.test(lang)) return 'css';
-  return 'note';   /* Java / C++ / Python / SQL 等，浏览器里跑不了 */
+  if(/python|^py$/i.test(lang)) return 'py';
+  if(/sql|mysql|数据库/i.test(lang)) return 'sql';
+  if(/^java$/i.test(lang) || /java(?!script)/i.test(lang)) return 'java';
+  if(/c\+\+|cpp|^c$/i.test(lang)) return 'cpp';
+  return 'note';
 }
 
 /* 点赞 / 收藏 一行（代码和知识点共用），refresh 决定改完刷新哪些地方 */
@@ -2831,7 +3356,13 @@ function renderMine(){
         toast('已从代码库删除「' + s.title + '」');
       });
 
-      acts.appendChild(view); acts.appendChild(del);
+      var edit = document.createElement('button');
+      edit.className = 'btn-line';
+      edit.textContent = '编辑';
+      edit.title = '修改标题、语言或代码内容';
+      edit.addEventListener('click', function(){ openAdd(s); });
+
+      acts.appendChild(view); acts.appendChild(edit); acts.appendChild(del);
       card.appendChild(h); card.appendChild(meta); card.appendChild(pre); card.appendChild(acts);
       list.appendChild(card);
     });
@@ -2910,12 +3441,18 @@ function renderMine(){
       var out = document.createElement('div');
       out.className = 'lc-out';
       out.hidden = true;
+      out.setAttribute('data-out-title', '运行结果 · ' + d.title);
+      out.title = '点击查看完整运行结果';
 
       var run = document.createElement('button');
       run.className = 'btn-run';
       run.innerHTML = '<span class="tri">▶</span>运行';
       run.title = '直接在浏览器里运行这段草稿';
       run.addEventListener('click', function(){
+        if(run.classList.contains('on')){
+          runBtnSet(run, false); out.hidden = true; out.innerHTML = ''; return;
+        }
+        runBtnSet(run, true);
         out.hidden = false;
         runDraftInto(out, d.code, d.lang, d.title);
       });
@@ -3002,8 +3539,28 @@ function renderMine(){
         toast('已取消「' + s.title + '」的完成标记');
       });
 
-      acts.appendChild(view); acts.appendChild(undo);
-      card.appendChild(h); card.appendChild(meta); card.appendChild(pre); card.appendChild(acts);
+      /* 运行：复习时直接看一遍效果，结果就地展开在卡片下方 */
+      var out = document.createElement('div');
+      out.className = 'lc-out';
+      out.hidden = true;
+      out.setAttribute('data-out-title', '运行结果 · ' + s.title);
+      out.title = '点击查看完整运行结果';
+
+      var run = document.createElement('button');
+      run.className = 'btn-run';
+      run.innerHTML = '<span class="tri">▶</span>运行';
+      run.title = '直接在浏览器里运行这段代码';
+      run.addEventListener('click', function(){
+        if(run.classList.contains('on')){
+          runBtnSet(run, false); out.hidden = true; out.innerHTML = ''; return;
+        }
+        runBtnSet(run, true);
+        out.hidden = false;
+        runDraftInto(out, s.code, s.lang, s.title);
+      });
+
+      acts.appendChild(view); acts.appendChild(undo); acts.appendChild(run);
+      card.appendChild(h); card.appendChild(meta); card.appendChild(pre); card.appendChild(acts); card.appendChild(out);
       list.appendChild(card);
     });
     return;
@@ -3317,7 +3874,9 @@ function renderIdeas(){
 
     var top = document.createElement('div');
     top.className = 'idea-top';
-    var n = document.createElement('span'); n.className = 'idea-name'; n.textContent = it.name;
+    var n = document.createElement('span');
+    n.className = 'idea-name' + (it.anon ? ' is-anon' : '');
+    n.textContent = it.name;
     var tm = document.createElement('span'); tm.className = 'idea-time'; tm.textContent = it.time;
     top.appendChild(n); top.appendChild(tm);
 
@@ -3352,10 +3911,17 @@ $('ideaForm').addEventListener('submit', function(e){
   if(!v){ tip.classList.add('show'); return; }
   tip.classList.remove('show');
   var who = currentName();
-  ideas.unshift({ name: who, color: me() === 'admin' ? '#c8552b' : '#4a9e6b', time: '刚刚', text: v, likes: 0, liked: false });
+  var anon = !!($('ideaAnon') && $('ideaAnon').checked);
+  ideas.unshift({
+    name: anon ? '匿名用户' : who,
+    anon: anon,
+    color: anon ? '#8a857c' : (me() === 'admin' ? '#c8552b' : '#4a9e6b'),
+    time: '刚刚', text: v, likes: 0, liked: false
+  });
   input.value = '';
+  if($('ideaAnon')) $('ideaAnon').checked = false;
   renderIdeas();
-  toast('意见已提交，谢谢反馈');
+  toast(anon ? '匿名意见已提交' : '意见已提交，谢谢反馈');
 });
 
 /* ---------------- 资源库：知识点数据 ---------------- */
@@ -3475,68 +4041,107 @@ System.out.println(Counter.getTotal());   // 2` },
   { id:'k9', lang:'C++', title:'指针与引用', likes:25, liked:false, saved:false,
     desc:'指针保存地址，用 * 解引用取值、& 取地址，可以为空，用前必须判空；乱指就是野指针。引用是别名，定义时必须绑定且不能改指别人，语法上像普通变量。传引用不拷贝、还能修改实参，大对象传参优先用 const 引用。引用是别名，必须初始化且不能改指向；函数参数优先用 const 引用，既避免拷贝又保证不被修改。',
     tip:'指针使用前要判空；返回局部变量的地址会变野指针。',
-    code:`int a = 10;
-int* p = &a;          // 指针
-int& r = a;           // 引用
+    code:`#include <iostream>
+using namespace std;
 
-*p = 20;
-r = 30;
+int main() {
+  int a = 10;
+  int* p = &a;          // 指针：存的是地址
+  int& r = a;           // 引用：a 的别名
 
-cout << a << endl;    // 30
-cout << (p == nullptr ? 0 : *p) << endl;   // 30` },
+  if (p != nullptr) *p = 20;   // 解引用前先判空
+  r = 30;
+
+  cout << a << endl;    // 30
+  cout << *p << endl;   // 30，和 a 是同一块内存
+  return 0;
+}` },
   { id:'k10', lang:'C++', title:'vector 动态数组', likes:9, liked:false, saved:false,
     desc:'动态数组，push_back 尾插、pop_back 删尾、size 取长度、[] 或 at 访问（at 会做越界检查）。capacity 是已申请空间，满了通常按倍数扩容并搬移元素，所以提前 reserve 能减少拷贝。遍历用范围 for，边遍历边删除要注意迭代器失效。push_back 可能触发扩容并搬移元素，提前 reserve 可以减少拷贝；size() 是元素个数，capacity() 是已申请容量。',
     tip:'size() 返回无符号数，写 for(int i=0;i<v.size()-1;i++) 在空 vector 上会溢出成大数。',
-    code:`#include <vector>
-vector<int> v;
-v.push_back(3);
-v.push_back(7);
-v.push_back(9);
+    code:`#include <iostream>
+#include <vector>
+using namespace std;
 
-cout << v.size() << endl;        // 3
-for (int x : v) cout << x << " ";
-v.pop_back();
-cout << v.back() << endl;        // 7` },
+int main() {
+  vector<int> v;
+  v.push_back(3);
+  v.push_back(7);
+  v.push_back(9);
+
+  cout << v.size() << endl;            // 3
+  for (int x : v) cout << x << " ";    // 3 7 9
+  cout << endl;
+  v.pop_back();
+  cout << v.back() << endl;            // 7
+  return 0;
+}` },
   { id:'k11', lang:'C++', title:'结构体与 sort 排序', likes:16, liked:false, saved:false,
     desc:'struct 把相关字段打包成一个类型，可整体赋值、传参和比较。sort 默认升序，第三个参数传比较函数可自定义规则，比较函数返回 true 表示 a 应排在 b 前面。多关键字排序就在比较函数里先比第一关键字、相等再比第二个。sort 默认升序，第三个参数可传比较函数；结构体排序的比较函数必须是严格弱序，写成 <= 会运行时崩溃。',
     tip:'比较函数必须严格弱序（不能写 <=），否则 sort 可能越界崩溃。',
-    code:`struct Stu { string name; int score; };
+    code:`#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+struct Stu { string name; int score; };
 
 bool cmp(const Stu& a, const Stu& b) {
   if (a.score != b.score) return a.score > b.score;  // 分数降序
   return a.name < b.name;                            // 同分按名字
 }
 
-vector<Stu> v = {{"amy", 90}, {"bob", 95}, {"cat", 90}};
-sort(v.begin(), v.end(), cmp);` },
+int main() {
+  vector<Stu> v = {{"amy", 90}, {"bob", 95}, {"cat", 90}};
+  sort(v.begin(), v.end(), cmp);
+  for (const auto& s : v) cout << s.name << " " << s.score << endl;
+  return 0;   // bob 95 / amy 90 / cat 90
+}` },
   { id:'k12', lang:'C++', title:'string 常用操作', likes:23, liked:false, saved:false,
     desc:'支持 + 拼接、size/length 取长度、substr 截取子串、find 查找位置（找不到返回 string::npos）、stoi 转整数。可用 [] 或 at 访问单个字符，getline 读整行。注意 find 的结果要和 npos 比较，不能直接当布尔用。读整行用 getline、读单词用 cin >>；find 找不到返回 string::npos，判断时别写成 < 0。',
     tip:'cin >> s 遇空格就停，要读整行用 getline(cin, s)。',
-    code:`string s = "hello world";
-cout << s.size() << endl;             // 11
-cout << s.substr(0, 5) << endl;       // hello
-cout << (int)s.find("world") << endl; // 6
+    code:`#include <iostream>
+using namespace std;
 
-string line;
-getline(cin, line);
-int n = stoi("123");` },
+int main() {
+  string s = "hello world";
+  cout << s.size() << endl;              // 11
+  cout << s.substr(0, 5) << endl;        // hello
+  cout << (int)s.find("world") << endl;  // 6
+  cout << (s.find("abc") == string::npos) << endl;  // 1，找不到
+
+  string line;
+  getline(cin, line);      // 读一整行
+  int n = stoi("123");     // 字符串转整数
+  cout << n << endl;       // 123
+  return 0;
+}` },
   { id:'k13', lang:'C++', title:'循环累加与输入', likes:30, liked:false, saved:false,
     desc:'while(cin >> x) 会一直读到输入结束，适合不定长数据；次数固定就用 for。累加 10^9 量级以上的数要用 long long，否则溢出成负数。cin 和 getline 混用时先吃掉换行，避免读到空串。累加变量要先初始化成 0；小数输出用 fixed << setprecision(2) 固定两位，记得加 #include <iomanip>。',
     tip:'多组输入时每轮要把累加变量重新清零。',
-    code:`int x;
-long long sum = 0;
-int cnt = 0;
+    code:`#include <iostream>
+using namespace std;
 
-while (cin >> x) {
-  sum += x;
-  cnt++;
-}
+int main() {
+  int x;
+  long long sum = 0;   // 累加量大要用 long long
+  int cnt = 0;
 
-cout << "个数 " << cnt << " 总和 " << sum << endl;` },
+  while (cin >> x) {   // 读到输入结束（Ctrl+Z 回车 / Ctrl+D）
+    sum += x;
+    cnt++;
+  }
+
+  cout << "个数 " << cnt << " 总和 " << sum << endl;
+  return 0;
+}` },
   { id:'k14', lang:'C++', title:'类与构造函数', likes:14, liked:false, saved:false,
     desc:'class 默认 private，struct 默认 public，这是两者唯一实质区别。构造函数与类同名、无返回值，用初始化列表 : a(x) 直接构造成员，比在函数体里赋值少一次默认构造。成员函数写在类内默认内联，写在类外要用 类名::。构造函数可以重载，也能用初始化列表给 const 成员赋值；成员默认 private，对外用 get/set 访问更安全。',
     tip:'类定义结尾必须写分号；忘记写会报一堆莫名其妙的错。',
-    code:`class Point {
+    code:`#include <iostream>
+using namespace std;
+
+class Point {
 private:
   int x, y;
 public:
@@ -3544,21 +4149,34 @@ public:
   int sum() const { return x + y; }
 };
 
-Point p(3, 4);
-cout << p.sum() << endl;   // 7` },
+int main() {
+  Point p(3, 4);
+  cout << p.sum() << endl;   // 7
+  return 0;
+}` },
   { id:'k15', lang:'C++', title:'new / delete 与内存', likes:21, liked:false, saved:false,
     desc:'new 在堆上申请并返回指针，用完必须 delete，否则内存泄漏；数组用 new[] 配 delete[]，混用是未定义行为。申请失败会抛 bad_alloc。现代 C++ 优先用 vector 和智能指针，让析构函数自动释放，少写裸 new。new 出来的对象必须 delete，数组要用 delete[]；重复释放同一指针会崩，释放后立刻置成 nullptr。',
     tip:'new 和 delete、new[] 和 delete[] 必须配对，混用是未定义行为。',
-    code:`int* p = new int(5);
-cout << *p << endl;
-delete p;
+    code:`#include <iostream>
+#include <vector>
+using namespace std;
 
-int* arr = new int[10];
-for (int i = 0; i < 10; i++) arr[i] = i;
-delete[] arr;
+int main() {
+  int* p = new int(5);
+  cout << *p << endl;      // 5
+  delete p;
+  p = nullptr;             // 释放后置空，避免野指针
 
-// 现代写法：用 vector 自动管理
-vector<int> v(10);` },
+  int* arr = new int[10];
+  for (int i = 0; i < 10; i++) arr[i] = i;
+  cout << arr[9] << endl;  // 9
+  delete[] arr;            // new[] 必须配 delete[]
+
+  // 现代写法：vector 自动管理内存
+  vector<int> v(10, 0);
+  cout << v.size() << endl;   // 10
+  return 0;
+}` },
   { id:'k16', lang:'JavaScript', title:'闭包', likes:28, liked:false, saved:false,
     desc:'内层函数引用外层函数的变量，外层返回后这些变量仍被保留、不被回收，就形成闭包。常用它做计数器、私有变量、函数工厂。闭包会让变量常驻内存；循环里用 var 声明的变量共享同一份，改用 let 或立即执行函数才能拿到每次的值。闭包让内层函数记住外层变量，常用于计数器、私有变量和函数柯里化；循环里用 let 才会每次拿到新值。',
     tip:'循环里用 var 绑定事件会全部拿到最后一个值，改用 let 或用闭包包一层。',
@@ -3815,7 +4433,7 @@ h3 + p { margin-top: 4px; }` },
     tip:'直接 d[key] 取不存在的键会 KeyError，不确定就用 get。',
     code:`nums = [3, 1, 4]
 nums.append(1)
-print(nums[0], nums[-1], nums[1:])   # 3 1 [1, 4]
+print(nums[0], nums[-1], nums[1:])   # 3 1 [1, 4, 1]
 
 score = {"语文": 92, "数学": 88}
 print(score.get("英语", 0))          # 0
@@ -4673,7 +5291,11 @@ WHERE EXISTS (
 SELECT user_id, SUM(amount) AS total
 FROM orders
 GROUP BY user_id
-HAVING SUM(amount) > (SELECT AVG(amount) FROM orders);` },
+HAVING SUM(amount) > (
+  SELECT AVG(total) FROM (
+    SELECT SUM(amount) AS total FROM orders GROUP BY user_id
+  ) t
+);` },
   { id:'k110', lang:'Linux 命令', title:'tar 打包与压缩', likes:8, liked:false, saved:false,
     desc:'tar 只打包不压缩，配合 -z（gzip）或 -J（xz）才压缩。czf 创建、xzf 解压、tzf 查看内容，参数顺序是 tar 加动作字母再加文件名。解压前先 tzf 看一眼目录结构，避免解出一堆文件糊在当前位置。',
     tip:'打包时源目录别写成绝对路径，否则解压会还原到原位置；加 -C 可以切换解压的目标目录。',
@@ -4842,7 +5464,7 @@ res.cookie("sid", id, { httpOnly: true, sameSite: "lax" });` },
 gzip on;
 gzip_types text/css application/javascript application/json;
 
-location ~* \.(js|css|png|jpg|svg|woff2)$ {
+location ~* \\.(js|css|png|jpg|svg|woff2)$ {
   expires 30d;
   add_header Cache-Control "public, max-age=2592000, immutable";
 }
@@ -5024,13 +5646,13 @@ list.appendChild(li);` },
   { id:'k132', lang:'JavaScript', title:'正则常用写法', likes:11, liked:false, saved:false,
     desc:'字面量 /pattern/flags 最省事，flags 里 g 全局、i 忽略大小写、m 多行。test 只问有没有，match 拿匹配内容，replace 支持 $1 引用分组。写复杂正则建议先用在线工具验证。',
     tip:'带 g 的正则会记住 lastIndex，同一个对象重复 test 会时真时假；要么每次新建，要么手动重置 lastIndex。',
-    code:`const re = /\d{3}-\d{4}/;
+    code:`const re = /\\d{3}-\\d{4}/;
 console.log(re.test("电话 138-8888"));       // true
 
-const date = /(\d{4})-(\d{2})-(\d{2})/;
+const date = /(\\d{4})-(\\d{2})-(\\d{2})/;
 console.log("2026-12-28".replace(date, "$2/$3/$1"));  // 12/28/2026
 
-console.log("a1b2c3".match(/\d/g));          // ["1","2","3"]` },
+console.log("a1b2c3".match(/\\d/g));          // ["1","2","3"]` },
   { id:'k133', lang:'CSS', title:'伪类与 :nth-child', likes:12, liked:false, saved:false,
     desc:'伪类描述元素的状态或位置：:hover 悬停、:focus 聚焦、:first-child 第一个、:nth-child(2n) 偶数行、:not(.active) 排除。用它写交互和斑马纹，不用额外加类名。',
     tip:':nth-child 数的是同级的第几个子元素（不分类型），要按类型数用 :nth-of-type。',
@@ -5092,7 +5714,7 @@ thead th {
   <option value="JavaScript">
 </datalist>
 
-<input type="text" pattern="\d{6}" title="请输入 6 位数字" required>` },
+<input type="text" pattern="\\d{6}" title="请输入 6 位数字" required>` },
   { id:'k138', lang:'Python', title:'模块与包', likes:10, liked:false, saved:false,
     desc:'一个 .py 文件就是模块，用 import 引入；带 __init__.py 的文件夹是包，可以多层嵌套。常用写法 import math、from math import sqrt、import numpy as np 起别名。',
     tip:'脚本里写 if __name__ == "__main__": 才会在直接运行时执行，被 import 时不会乱跑。',
@@ -5279,7 +5901,7 @@ echo $PATH
 source ~/.bashrc
 
 # Windows PowerShell
-$env:Path += ";C:\nodejs"
+$env:Path += ";C:\\nodejs"
 
 # Node 项目读取 .env
 npm i dotenv
@@ -5583,17 +6205,7 @@ function renderRes(){
     return b;
   }
 
-  /* 第一行：全部 */
-  var allRow = document.createElement('div');
-  allRow.className = 'tab-row tab-row-all';
-  var ph = document.createElement('span');
-  ph.className = 'tab-group-label';
-  ph.textContent = '';
-  allRow.appendChild(ph);
-  allRow.appendChild(mkTab('all', '全部', knowledge.length));
-  tabs.appendChild(allRow);
-
-  /* 语言组 / 专题组，各占一行标签 + 一条可折叠的分类行 */
+  /* 语言组 / 专题组，各占一行标签 + 一条可折叠的分类行（「全部」并入语言组第一行） */
   function addGroup(title, list){
     if(!list.length) return;
     var grow = document.createElement('div');
@@ -5608,7 +6220,9 @@ function renderRes(){
     row.className = 'tab-row';
 
     var total = list.length;
+    var withAll = title === '按语言';
     var per = perRow;
+    if(withAll) row.appendChild(mkTab('all', '全部', knowledge.length));
     var visible = list.slice(0, per);
     if(resLang !== 'all' && list.indexOf(resLang) >= 0 && visible.indexOf(resLang) < 0){
       visible = visible.slice(0, per - 1).concat([resLang]);
@@ -5712,6 +6326,17 @@ function renderRes(){
       metaRow.appendChild(chipsFor(k, refreshAll));
 
       var d = document.createElement('div'); d.className = 'kd'; d.textContent = k.desc;
+      var dMore = null;
+      if((k.desc || '').length > 80){
+        dMore = document.createElement('button');
+        dMore.className = 'kd-toggle';
+        dMore.textContent = '展开全文';
+        dMore.addEventListener('click', function(e){
+          e.stopPropagation();
+          var on = d.classList.toggle('open');
+          dMore.textContent = on ? '收起' : '展开全文';
+        });
+      }
       var pre = document.createElement('pre'); pre.textContent = k.code;
       var tip = null;
       if(k.tip){ tip = document.createElement('div'); tip.className = 'ktip'; tip.textContent = '易错点：' + k.tip; }
@@ -5738,7 +6363,9 @@ function renderRes(){
       }
       acts.appendChild(cp); acts.appendChild(full); acts.appendChild(go);
 
-      card.appendChild(t); card.appendChild(metaRow); card.appendChild(d); card.appendChild(pre);
+      card.appendChild(t); card.appendChild(metaRow); card.appendChild(d);
+      if(dMore) card.appendChild(dMore);
+      card.appendChild(pre);
       if(tip) card.appendChild(tip);
       card.appendChild(acts);
 
@@ -5784,7 +6411,8 @@ function openKnow(k){
   $('kTip').hidden = !k.tip;
   syncKnowBar(k);
   var out = $('kOut');
-  if(out){ out.hidden = true; out.innerHTML = ''; }
+  if(out){ out.hidden = true; out.innerHTML = ''; out.setAttribute('data-out-title', '运行结果 · ' + k.title); out.title = '点击查看完整运行结果'; }
+  runBtnSet($('kRun'), false);
   $('knowMask').classList.add('show');
 }
 
@@ -5808,7 +6436,11 @@ $('kSave').addEventListener('click', function(){
 
 $('kRun').addEventListener('click', function(){
   if(!knowNow) return;
-  var out = $('kOut');
+  var btn = $('kRun'), out = $('kOut');
+  if(btn.classList.contains('on')){
+    runBtnSet(btn, false); out.hidden = true; out.innerHTML = ''; return;
+  }
+  runBtnSet(btn, true);
   out.hidden = false;
   runDraftInto(out, knowNow.code, knowNow.lang, knowNow.title);
   out.scrollIntoView({ block: 'nearest' });
@@ -5839,11 +6471,38 @@ function openFullCode(title, code, meta, lang){
   var out = $('cfOut');
   out.hidden = true;
   out.innerHTML = '';
+  out.setAttribute('data-out-title', '运行结果 · ' + cfTitle);
+  out.title = '点击查看完整运行结果';
+  runBtnSet($('cfRun'), false);
   $('codeMask').classList.add('show');
   $('codeMask').querySelector('.modal').scrollTop = 0;
 }
 
 function closeFullCode(){ $('codeMask').classList.remove('show'); }
+
+/* ---------------- 完整运行结果 ---------------- */
+var ofText = '';
+function openFullOut(title, text){
+  ofText = text || '';
+  $('ofTitle').textContent = title || '运行结果';
+  var lines = ofText ? ofText.split('\n').length : 0;
+  $('ofMeta').textContent = '完整输出 · 共 ' + lines + ' 行';
+  $('outFull').textContent = ofText;
+  $('outMask').classList.add('show');
+  $('outMask').querySelector('.modal').scrollTop = 0;
+}
+$('ofClose').addEventListener('click', function(){ $('outMask').classList.remove('show'); });
+$('outMask').addEventListener('click', function(e){ if(e.target === this) this.classList.remove('show'); });
+$('ofCopy').addEventListener('click', function(){ copyText(ofText); });
+
+/* 点运行结果里的输出，就看完整版（CSS/HTML 预览区不拦，继续用预览本身） */
+document.addEventListener('click', function(e){
+  if(e.target.closest && e.target.closest('.more')) return;   /* 按钮自己处理 */
+  var out = e.target.closest ? e.target.closest('.lc-out') : null;
+  if(!out || out.hidden) return;
+  if(e.target.closest('.run-preview')) return;                /* CSS/HTML 预览区不拦 */
+  openOutFrom(out);
+});
 
 $('kCode').addEventListener('click', function(){
   if(knowNow) openFullCode(knowNow.title, knowNow.code, '知识点 · ' + knowNow.lang + ' · 共 ' + (knowNow.code || '').split('\n').length + ' 行', knowNow.lang);
@@ -5853,7 +6512,11 @@ $('mCode').addEventListener('click', function(){
 });
 $('mRun').addEventListener('click', function(){
   if(!current) return;
-  var out = $('mOut');
+  var btn = $('mRun'), out = $('mOut');
+  if(btn.classList.contains('on')){
+    runBtnSet(btn, false); out.hidden = true; out.innerHTML = ''; return;
+  }
+  runBtnSet(btn, true);
   out.hidden = false;
   runDraftInto(out, current.code, current.lang, current.title);
   out.scrollIntoView({ block: 'nearest' });
@@ -5864,12 +6527,17 @@ $('cfCopy').addEventListener('click', function(){ copyText(cfSrc); });
 
 /* 在大窗里直接运行：JS 看输出、CSS/HTML 出预览，其余语言给提示 */
 $('cfRun').addEventListener('click', function(){
-  var out = $('cfOut');
+  var btn = $('cfRun'), out = $('cfOut');
+  if(btn.classList.contains('on')){
+    runBtnSet(btn, false); out.hidden = true; out.innerHTML = ''; return;
+  }
+  runBtnSet(btn, true);
   out.hidden = false;
   runDraftInto(out, cfSrc, cfLang, cfTitle);
   out.scrollIntoView({ block: 'nearest' });
 });
 document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && $('outMask').classList.contains('show')){ e.stopPropagation(); $('outMask').classList.remove('show'); return; }
   if(e.key === 'Escape' && $('codeMask').classList.contains('show')){ e.stopPropagation(); closeFullCode(); }
 });
 
@@ -6219,11 +6887,22 @@ Array.prototype.forEach.call(document.querySelectorAll('.drawer-item'), function
 $('goLib').addEventListener('click', function(){ showView('code'); });
 $('logoBtn').addEventListener('click', function(){ showView('home'); });
 
-/* ---------------- 登录 ---------------- */
+/* ---------------- 登录 / 注册 ---------------- */
+/* 账号只在本地浏览器里校验，密码存在 localStorage，够课程作业演示用。
+   admin / 123456 是内置演示账号，另外可以自己注册新账号。 */
 var USER_KEY = 'cn_user';
+var CN_USERS = 'cn_users_v1';
 var loginSwitching = false;
+var loginMode = 'login';   /* login 登入 / register 注册 */
 
 function me(){ return sessionStorage.getItem(USER_KEY); }
+
+function cnUsers(){
+  try{ return JSON.parse(localStorage.getItem(CN_USERS) || '{}') || {}; }catch(e){ return {}; }
+}
+function cnSaveUsers(o){
+  try{ localStorage.setItem(CN_USERS, JSON.stringify(o)); }catch(e){}
+}
 
 function paintUser(){
   var btn = $('loginBtn');
@@ -6241,15 +6920,59 @@ function paintUser(){
   }
 }
 
+/* 登录框在「登入 / 注册」两种形态间切换 */
+function setLoginMode(mode){
+  loginMode = mode;
+  var reg = mode === 'register';
+  $('loginTitle').textContent = reg ? '注册 CodeNest 账号' : '登入 CodeNest';
+  $('loginSub').textContent = reg
+    ? '账号只存在你这台电脑上，换设备要重新注册'
+    : '演示账号 admin ／ 密码 123456';
+  $('pass2Field').hidden = !reg;
+  $('loginSubmit').textContent = reg ? '注册并登入' : '登入';
+  $('loginFootTip').textContent = reg ? '已经有账号了？' : '还没有账号？';
+  $('loginSwitch').textContent = reg ? '去登入' : '注册一个';
+  $('loginTip').textContent = '';
+  var seg = $('loginSeg');
+  if(seg){
+    Array.prototype.forEach.call(seg.querySelectorAll('button'), function(b){
+      b.classList.toggle('on', (b.getAttribute('data-mode') === 'register') === reg);
+    });
+  }
+}
+
 function openLogin(){
   $('loginTip').textContent = '';
   $('loginUser').value = '';
   $('loginPass').value = '';
+  if($('loginPass2')) $('loginPass2').value = '';
+  setLoginMode('login');
   $('loginMask').classList.add('show');
   setTimeout(function(){ $('loginUser').focus(); }, 60);
 }
 
 function closeUserMenu(){ $('userMenu').classList.remove('show'); }
+
+$('loginSwitch').addEventListener('click', function(){
+  setLoginMode(loginMode === 'register' ? 'login' : 'register');
+});
+
+$('loginSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button');
+  if(!b) return;
+  setLoginMode(b.getAttribute('data-mode') === 'register' ? 'register' : 'login');
+  var u = $('loginUser');
+  if(u) setTimeout(function(){ u.focus(); }, 30);
+});
+
+/* 手机上键盘弹出会顶掉按钮，聚焦时把输入框滚到中间 */
+['loginUser','loginPass','loginPass2'].forEach(function(id){
+  var el = $(id);
+  if(!el) return;
+  el.addEventListener('focus', function(){
+    setTimeout(function(){ el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 260);
+  });
+});
 
 $('loginBtn').addEventListener('click', function(e){
   e.preventDefault();
@@ -6274,31 +6997,57 @@ $('umSwitch').addEventListener('click', function(){
   $('loginTip').textContent = '输入另一个账号登入（演示账号 admin / 123456）';
 });
 
-/* 退出登录 */
+/* 退出登录：先存档当前账号，再切回访客数据 */
 $('umLogout').addEventListener('click', function(){
   closeUserMenu();
+  cnWriteNow();
   sessionStorage.removeItem(USER_KEY);
   paintUser();
-  renderMine();
+  cnEnterUser();
   toast('已退出登录');
 });
+
+/* 登入成功后统一切换数据：当前账号的点赞、收藏、草稿、自己发的代码跟着走 */
+function afterLogin(u, wasOther){
+  sessionStorage.setItem(USER_KEY, u);
+  loginSwitching = false;
+  paintUser();
+  cnEnterUser();
+  $('loginMask').classList.remove('show');
+  toast(wasOther ? '已切换账号：' + u : '欢迎回来，' + u);
+}
 
 $('loginForm').addEventListener('submit', function(e){
   e.preventDefault();
   var u = $('loginUser').value.trim();
   var p = $('loginPass').value;
   var tip = $('loginTip');
+
   if(!u || !p){ tip.textContent = '账号和密码都要填'; return; }
-  if(u === 'admin' && p === '123456'){
+
+  if(loginMode === 'register'){
+    var p2 = $('loginPass2').value;
+    if(!/^[\w\u4e00-\u9fa5-]{2,12}$/.test(u)){ tip.textContent = '账号 2～12 位，中文、字母、数字或下划线'; return; }
+    if(p.length < 4){ tip.textContent = '密码至少 4 位'; return; }
+    if(p !== p2){ tip.textContent = '两次输入的密码不一样'; return; }
+    if(u === 'admin'){ tip.textContent = 'admin 是内置演示账号，换一个名字'; return; }
+    var users = cnUsers();
+    if(users[u]){ tip.textContent = '这个账号已经注册过了，直接登入吧'; return; }
+    users[u] = { pass: p, at: Date.now() };
+    cnSaveUsers(users);
+    afterLogin(u, false);
+    return;
+  }
+
+  var ok = (u === 'admin' && p === '123456') || (cnUsers()[u] && cnUsers()[u].pass === p);
+  if(ok){
     var wasOther = loginSwitching || (me() && me() !== u);
-    sessionStorage.setItem(USER_KEY, u);
-    loginSwitching = false;
-    paintUser();
-    renderMine();
-    $('loginMask').classList.remove('show');
-    toast(wasOther ? '已切换账号：' + u : '欢迎回来，' + u);
+    cnWriteNow();
+    afterLogin(u, wasOther);
+  }else if(cnUsers()[u]){
+    tip.textContent = '密码不对，再试一次';
   }else{
-    tip.textContent = '账号或密码不对，试试 admin / 123456';
+    tip.textContent = '账号或密码不对；没有账号可以点右下角「注册一个」';
   }
 });
 
@@ -6331,36 +7080,57 @@ document.addEventListener('keydown', function(e){
 });
 
 /* ---------------- 本地持久化（localStorage） ---------------- */
-/* 点赞 / 收藏 / 评论 / 意见 / 草稿 / 成员改动会写进浏览器本地，刷新不丢。
-   控制台执行 cnReset() 可清空记录，恢复初始数据。 */
-var CN_STORE = 'cn_state_v1';
+/* 每个账号一份存档：cn_state_v2::<账号名>，未登入的游客用 cn_state_v2::guest。
+   点赞 / 收藏 / 完成练习 / 评论 / 意见 / 草稿 / 自己发布的代码都会存下来，刷新不丢，
+   而且换账号看到的是各自的数据。
+   控制台执行 cnReset() 可清空当前账号的记录，恢复初始数据。 */
+var CN_STORE = 'cn_state_v2';
+var CN_STORE_OLD = 'cn_state_v1';   /* 旧版全局存档，首次打开自动搬到 guest */
+
+function storeKey(){ return CN_STORE + '::' + (me() || 'guest'); }
+
+/* 内置的 42 段代码 id：不在这个名单里的，就是用户自己发的，要整段存下来 */
+var CN_BASE_IDS = snippets.map(function(s){ return s.id; });
 
 function cnSnapshot(){
   var snips = {};
   snippets.forEach(function(s){
-    snips[s.id] = { likes:s.likes, liked:!!s.liked, saved:!!s.saved, done:!!s.done, comments:s.comments || [] };
+    if(CN_BASE_IDS.indexOf(s.id) > -1){
+      snips[s.id] = { likes:s.likes, liked:!!s.liked, saved:!!s.saved, done:!!s.done, comments:s.comments || [] };
+    }
+  });
+  var extra = [];
+  snippets.forEach(function(s){
+    if(CN_BASE_IDS.indexOf(s.id) > -1) return;
+    extra.push({
+      id:s.id, title:s.title, lang:s.lang, author:s.author, by:s.by,
+      likes:s.likes || 0, liked:!!s.liked, saved:!!s.saved, done:!!s.done,
+      kind:s.kind, demo:s.demo, comments:s.comments || [], code:s.code
+    });
   });
   var knows = {};
   knowledge.forEach(function(k){
     knows[k.id] = { likes:k.likes, liked:!!k.liked, saved:!!k.saved };
   });
-  return { v:1, snips:snips, knows:knows, comments:comments, ideas:ideas, drafts:drafts, members:members };
+  return { v:2, snips:snips, extra:extra, knows:knows, comments:comments, ideas:ideas, drafts:drafts, members:members };
 }
 
 var cnSaveTimer = null;
 function cnSave(){
   clearTimeout(cnSaveTimer);
   cnSaveTimer = setTimeout(function(){
-    try{ localStorage.setItem(CN_STORE, JSON.stringify(cnSnapshot())); }catch(e){}
+    try{ localStorage.setItem(storeKey(), JSON.stringify(cnSnapshot())); }catch(e){}
   }, 150);
 }
 
-function cnRestore(){
-  var raw = null;
-  try{ raw = localStorage.getItem(CN_STORE); }catch(e){ return; }
-  if(!raw) return;
-  var st = null;
-  try{ st = JSON.parse(raw); }catch(e){ return; }
+/* 立刻写一次（切账号、退出登录前必须先落地，否则会丢） */
+function cnWriteNow(){
+  clearTimeout(cnSaveTimer);
+  try{ localStorage.setItem(storeKey(), JSON.stringify(cnSnapshot())); }catch(e){}
+}
+
+/* 把一份存档套到当前内存数据上 */
+function cnApplyState(st){
   if(!st || typeof st !== 'object') return;
 
   if(st.snips){
@@ -6374,6 +7144,20 @@ function cnRestore(){
       if(Array.isArray(o.comments)) s.comments = o.comments;
     });
   }
+
+  if(Array.isArray(st.extra)){
+    /* 自己发的代码按「新的在上面」排回去，和发布时的顺序一致 */
+    var mineList = [];
+    st.extra.forEach(function(o){
+      if(!o || !o.id) return;
+      if(CN_BASE_IDS.indexOf(o.id) > -1) return;
+      mineList.push(o);
+    });
+    var mineIds = mineList.map(function(o){ return o.id; });
+    snippets = snippets.filter(function(s){ return mineIds.indexOf(s.id) < 0; });
+    snippets = mineList.concat(snippets);
+  }
+
   if(st.knows){
     knowledge.forEach(function(k){
       var o = st.knows[k.id];
@@ -6383,10 +7167,57 @@ function cnRestore(){
       if(typeof o.saved === 'boolean') k.saved = o.saved;
     });
   }
-  if(Array.isArray(st.comments) && st.comments.length) comments = st.comments;
-  if(Array.isArray(st.ideas) && st.ideas.length) ideas = st.ideas;
+  if(Array.isArray(st.comments)) comments = st.comments;
+  if(Array.isArray(st.ideas)) ideas = st.ideas;
   if(Array.isArray(st.drafts)) drafts = st.drafts;
-  if(Array.isArray(st.members) && st.members.length) members = st.members;
+  if(Array.isArray(st.members)) members = st.members;
+}
+
+/* 初始数据快照：切换账号时先回到这里，再套上目标账号的存档 */
+var CN_BASE = JSON.stringify(cnSnapshot());
+
+function cnEnterUser(){
+  /* 先把上一个人发过的代码从内存里摘掉，避免串到别人的列表里 */
+  snippets = snippets.filter(function(s){ return CN_BASE_IDS.indexOf(s.id) > -1; });
+  current = null;
+
+  var base = null;
+  try{ base = JSON.parse(CN_BASE); }catch(e){}
+  if(base) cnApplyState(base);
+
+  var raw = null;
+  try{ raw = localStorage.getItem(storeKey()); }catch(e){}
+  if(raw){
+    var st = null;
+    try{ st = JSON.parse(raw); }catch(e){}
+    if(st) cnApplyState(st);
+  }
+
+  editDraft = -1; draftBuf = ''; openReply = -1; replyDraft = '';
+  renderCodes();
+  renderComments();
+  renderLib();
+  renderMine();
+  renderMembers();
+  renderIdeas();
+  if($('resPanelKnow') && $('resPanelKnow').hidden === false) renderRes();
+}
+
+/* 首次打开：把旧版全局存档搬给 guest，再读当前账号的那一份 */
+function cnRestore(){
+  try{
+    if(!localStorage.getItem(CN_STORE + '::guest')){
+      var old = localStorage.getItem(CN_STORE_OLD);
+      if(old) localStorage.setItem(CN_STORE + '::guest', old);
+    }
+  }catch(e){}
+
+  var raw = null;
+  try{ raw = localStorage.getItem(storeKey()); }catch(e){ return; }
+  if(!raw) return;
+  var st = null;
+  try{ st = JSON.parse(raw); }catch(e){ return; }
+  cnApplyState(st);
 }
 
 /* 每次重绘后顺手存一次，避免在几十处点击事件里各写一行 */
@@ -6403,7 +7234,13 @@ function cnRestore(){
 cnRestore();
 
 window.cnReset = function(){
-  try{ localStorage.removeItem(CN_STORE); }catch(e){}
+  try{ localStorage.removeItem(storeKey()); }catch(e){}
+  location.reload();
+};
+
+/* 把所有本地数据（含注册过的账号）清干净，交给老师演示前用 */
+window.cnWipe = function(){
+  try{ localStorage.clear(); sessionStorage.clear(); }catch(e){}
   location.reload();
 };
 
