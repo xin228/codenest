@@ -272,6 +272,15 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   padding:18px 18px 16px; box-shadow:var(--shadow); display:flex; flex-direction:column;
   transition:background .3s,border-color .2s;
 }
+/* 整张卡都能点进完整页面：给个手型和悬停反馈，里面的按钮另算 */
+.lib-card.is-clickable{cursor:pointer}
+.lib-card.is-clickable:hover{border-color:rgba(200,85,43,.45)}
+.lib-card.is-clickable:hover .lc-title{color:var(--accent)}
+.lib-card.is-clickable:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.lib-card.is-clickable .lc-title,
+.lib-card.is-clickable .lc-code,
+.lib-card.is-clickable .lc-meta,
+.lib-card.is-clickable .rel-line{cursor:pointer}
 .know-clickable{cursor:pointer; transition:background .3s,border-color .2s,box-shadow .2s}
 .know-clickable:hover{border-color:var(--accent); box-shadow:0 6px 20px rgba(24,22,19,.08)}
 .know-clickable .lc-code{cursor:pointer}
@@ -4010,6 +4019,13 @@ function renderLib(){
 }
 
 /* 单张代码卡：代码库列表和首页轮播共用同一套结构 */
+/* 记住「刚才有人在这里选过字」——点了就会跳转的卡片，得先让用户能安心选中代码复制 */
+var lastSelAt = 0;
+document.addEventListener('selectionchange', function(){
+  var s = window.getSelection && window.getSelection();
+  if(s && String(s).length) lastSelAt = Date.now();
+});
+function justSelected(){ return Date.now() - lastSelAt < 2500; }
 /* 运行按钮：点一下开跑，按钮变成「取消运行」；再点收起结果、恢复「运行」 */
 function runBtnSet(btn, on){
   if(!btn) return;
@@ -4019,13 +4035,14 @@ function runBtnSet(btn, on){
 
 function codeCard(s){
     var card = document.createElement('article');
-    card.className = 'lib-card' + (s.done ? ' is-done' : '');
+    card.className = 'lib-card is-clickable' + (s.done ? ' is-done' : '');
+    card.tabIndex = 0;
+    card.setAttribute('role', 'link');
 
     var h = document.createElement('h3');
     h.className = 'lc-title';
     h.textContent = s.title;
     h.title = '点击查看完整代码与评论';
-    h.addEventListener('click', function(){ openDetail(s); });
 
     /* 点赞 + 收藏：放在代码上方那一行，和作者信息并列 */
     var chips = document.createElement('div');
@@ -4074,7 +4091,6 @@ function codeCard(s){
     pre.className = 'lc-code';
     pre.textContent = s.code;
     pre.title = '点击查看完整代码';
-    pre.addEventListener('click', function(){ openDetail(s); });
 
     var acts = document.createElement('div');
     acts.className = 'lc-acts';
@@ -4159,6 +4175,18 @@ function codeCard(s){
     }
 
     card.appendChild(out);
+
+    /* 整张卡都能点进完整页面：标题、作者、代码框、按钮之间的空隙、相关知识点那一行都算；
+       卡片里的按钮和运行结果面板自己处理，另加两条保护——正在选文字、或者按在按钮上时不跳 */
+    card.addEventListener('click', function(e){
+      if(e.target.closest && e.target.closest('button, a, input, textarea, select, .lc-out')) return;
+      if(justSelected()) return;                 /* 刚在卡片里选过字，八成是想复制，别把他带走 */
+      openDetail(s);
+    });
+    card.addEventListener('keydown', function(e){
+      if(e.target !== card) return;              /* 焦点在里面的按钮上时交给按钮 */
+      if(e.key === 'Enter'){ e.preventDefault(); openDetail(s); }
+    });
     return card;
 }
 
@@ -10350,6 +10378,7 @@ function renderRes(){
       card.title = '点击查看完整内容';
       card.addEventListener('click', function(e){
         if(e.target.closest('button')) return;
+        if(justSelected()) return;                 /* 刚选过字就别跳，和代码库卡片一个手感 */
         openKnow(k);
       });
       pre.title = '点击查看完整代码';
